@@ -9,9 +9,10 @@ interface SearchResultCardProps {
   lead: Lead;
   index: number;
   onViewDetail: (lead: Lead) => void;
+  onSaved?: () => void;
 }
 
-const SearchResultCard = ({ lead, index, onViewDetail }: SearchResultCardProps) => {
+const SearchResultCard = ({ lead, index, onViewDetail, onSaved }: SearchResultCardProps) => {
   const [saved, setSaved] = useState(isLeadSaved(lead.id));
   const [enriching, setEnriching] = useState(false);
   const [enriched, setEnriched] = useState(false);
@@ -30,6 +31,7 @@ const SearchResultCard = ({ lead, index, onViewDetail }: SearchResultCardProps) 
     saveLead(lead);
     setSaved(true);
     toast.success(`${lead.name} guardado en tu pipeline`);
+    onSaved?.();
   };
 
   return (
