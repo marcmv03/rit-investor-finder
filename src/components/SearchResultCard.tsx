@@ -12,7 +12,7 @@ interface SearchResultCardProps {
   onSaved?: () => void;
 }
 
-const SearchResultCard = ({ lead, index, onViewDetail }: SearchResultCardProps) => {
+const SearchResultCard = ({ lead, index, onViewDetail, onSaved }: SearchResultCardProps) => {
   const [saved, setSaved] = useState(isLeadSaved(lead.id));
   const [enriching, setEnriching] = useState(false);
   const [enriched, setEnriched] = useState(false);
