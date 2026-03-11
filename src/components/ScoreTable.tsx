@@ -1,4 +1,4 @@
-import { leads as defaultLeads } from "@/data/leads";
+import { searchDatabase as defaultLeads } from "@/data/leads";
 import type { Lead } from "@/data/leads";
 import { ShieldCheck, Clock } from "lucide-react";
 
