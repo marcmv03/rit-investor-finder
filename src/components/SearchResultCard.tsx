@@ -9,6 +9,7 @@ interface SearchResultCardProps {
   lead: Lead;
   index: number;
   onViewDetail: (lead: Lead) => void;
+  onSaved?: () => void;
 }
 
 const SearchResultCard = ({ lead, index, onViewDetail }: SearchResultCardProps) => {
