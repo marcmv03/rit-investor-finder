@@ -31,6 +31,7 @@ const SearchResultCard = ({ lead, index, onViewDetail, onSaved }: SearchResultCa
     saveLead(lead);
     setSaved(true);
     toast.success(`${lead.name} guardado en tu pipeline`);
+    onSaved?.();
   };
 
   return (
