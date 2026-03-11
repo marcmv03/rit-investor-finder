@@ -3,6 +3,8 @@ import { leads, type Lead } from "@/data/leads";
 import SearchHeader from "@/components/SearchHeader";
 import LeadCard from "@/components/LeadCard";
 import LeadDetail from "@/components/LeadDetail";
+import ScoreTable from "@/components/ScoreTable";
+import { LayoutGrid, Table } from "lucide-react";
 
 const Index = () => {
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
