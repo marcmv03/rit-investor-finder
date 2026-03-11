@@ -20,9 +20,11 @@ export interface Lead {
   assetVerified: boolean;
   netWorthRange: string;
   aiSummary: string;
+  enriched?: boolean;
 }
 
-export const leads: Lead[] = [
+// Search database — raw results before enrichment
+export const searchDatabase: Lead[] = [
   {
     id: "1",
     name: "Ricardo Montoya Velázquez",
@@ -109,3 +111,48 @@ export const leads: Lead[] = [
     aiSummary: "Director de adquisiciones para grupo inversor con base en Dubai. El grupo ha comenzado a explorar mercados europeos como alternativa de diversificación. Interés preliminar en oficinas premium y espacios comerciales sobre Paseo de la Castellana. Fase temprana de due diligence.",
   },
 ];
+
+// Simulated search — matches by name, company, location, interestZone, title
+export function searchLeads(query: string): Lead[] {
+  if (!query.trim()) return [];
+  const q = query.toLowerCase();
+  return searchDatabase.filter(
+    (l) =>
+      l.name.toLowerCase().includes(q) ||
+      l.company.toLowerCase().includes(q) ||
+      l.location.toLowerCase().includes(q) ||
+      l.interestZone.toLowerCase().includes(q) ||
+      l.title.toLowerCase().includes(q) ||
+      l.tierLabel.toLowerCase().includes(q) ||
+      l.netWorthRange.toLowerCase().includes(q)
+  );
+}
+
+// localStorage helpers
+const STORAGE_KEY = "aureum_saved_leads";
+
+export function getSavedLeads(): Lead[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLead(lead: Lead): void {
+  const saved = getSavedLeads();
+  if (!saved.find((l) => l.id === lead.id)) {
+    saved.push({ ...lead, enriched: true });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  }
+}
+
+export function removeSavedLead(id: string): void {
+  const saved = getSavedLeads().filter((l) => l.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+}
+
+export function isLeadSaved(id: string): boolean {
+  return getSavedLeads().some((l) => l.id === id);
+}
