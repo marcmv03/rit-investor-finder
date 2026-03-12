@@ -11,24 +11,9 @@ interface Step {
 }
 
 const STEPS: Step[] = [
-  {
-    icon: Search,
-    label: "Búsqueda",
-    description: "Escaneando base de datos de inversores…",
-    detail: "perfiles localizados",
-  },
-  {
-    icon: Zap,
-    label: "Enriquecimiento",
-    description: "Analizando señales de patrimonio, educación y noticias…",
-    detail: "perfiles enriquecidos",
-  },
-  {
-    icon: BarChart3,
-    label: "Scoring RIT",
-    description: "Calculando Relevance, Intention & Tier…",
-    detail: "scoring completado",
-  },
+  { icon: Search, label: "Búsqueda", description: "Escaneando base de datos de inversores…", detail: "perfiles localizados" },
+  { icon: Zap, label: "Enriquecimiento", description: "Analizando señales de patrimonio, educación y noticias…", detail: "perfiles enriquecidos" },
+  { icon: BarChart3, label: "Scoring RIT", description: "Calculando Relevance, Intention & Tier…", detail: "scoring completado" },
 ];
 
 interface ProcessAnimationProps {
@@ -48,7 +33,6 @@ const ProcessAnimation = ({ totalLeads, onComplete }: ProcessAnimationProps) => 
         setStatuses((prev) => prev.map((s, idx) => (idx === i ? "running" : s)));
         setProgress(0);
 
-        // Animate progress bar
         const duration = 1200 + Math.random() * 400;
         const interval = 30;
         const steps = duration / interval;
@@ -58,35 +42,29 @@ const ProcessAnimation = ({ totalLeads, onComplete }: ProcessAnimationProps) => 
           const timer = setInterval(() => {
             step++;
             setProgress(Math.min((step / steps) * 100, 100));
-            if (step >= steps) {
-              clearInterval(timer);
-              resolve();
-            }
+            if (step >= steps) { clearInterval(timer); resolve(); }
           }, interval);
         });
 
         setStatuses((prev) => prev.map((s, idx) => (idx === i ? "done" : s)));
       }
-
-      // Small delay before showing results
       setTimeout(onComplete, 600);
     };
-
     runSteps();
   }, [onComplete, totalLeads]);
 
   return (
-    <div className="w-full max-w-2xl mx-auto py-12 animate-fade-in">
-      <div className="text-center mb-10">
-        <p className="text-[10px] uppercase tracking-[0.3em] text-gold/60 mb-3 font-medium">
+    <div className="w-full max-w-xl mx-auto py-16 animate-fade-in">
+      <div className="text-center mb-12">
+        <p className="font-sans text-[10px] font-light uppercase tracking-[0.4em] text-muted-foreground mb-4">
           Procesando búsqueda
         </p>
-        <h2 className="font-display text-2xl font-bold text-foreground">
-          Analizando <span className="gold-text">{totalLeads} perfiles</span>
+        <h2 className="font-display text-2xl font-normal text-foreground">
+          Analizando {totalLeads} perfiles
         </h2>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-0">
         {STEPS.map((step, i) => {
           const status = statuses[i];
           const Icon = step.icon;
@@ -95,60 +73,42 @@ const ProcessAnimation = ({ totalLeads, onComplete }: ProcessAnimationProps) => 
           return (
             <div
               key={i}
-              className={`rounded-xl border p-5 transition-all duration-500 ${
-                status === "done"
-                  ? "border-[hsl(var(--gold)/0.25)] bg-[hsl(var(--gold)/0.04)]"
-                  : status === "running"
-                  ? "border-[hsl(var(--gold)/0.3)] bg-card/80 shadow-[0_0_30px_hsl(var(--gold)/0.05)]"
-                  : "border-border/40 bg-card/30 opacity-40"
+              className={`border-b border-border p-5 transition-all duration-500 ${
+                status === "pending" ? "opacity-30" : "opacity-100"
               }`}
-              style={{ animationDelay: `${i * 100}ms` }}
             >
               <div className="flex items-center gap-4">
-                {/* Icon */}
-                <div
-                  className={`h-10 w-10 rounded-lg flex items-center justify-center transition-all duration-300 ${
-                    status === "done"
-                      ? "gold-gradient"
-                      : status === "running"
-                      ? "bg-[hsl(var(--gold)/0.15)] border border-[hsl(var(--gold)/0.3)]"
-                      : "bg-secondary/50"
-                  }`}
-                >
+                <div className="h-8 w-8 flex items-center justify-center">
                   {status === "done" ? (
-                    <Check className="h-4.5 w-4.5 text-primary-foreground" />
+                    <Check className="h-4 w-4 text-primary" strokeWidth={1.5} />
                   ) : status === "running" ? (
-                    <Loader2 className="h-4.5 w-4.5 text-gold animate-spin" />
+                    <Loader2 className="h-4 w-4 text-primary animate-spin" strokeWidth={1.5} />
                   ) : (
-                    <Icon className="h-4.5 w-4.5 text-muted-foreground" />
+                    <Icon className="h-4 w-4 text-muted-foreground" strokeWidth={1} />
                   )}
                 </div>
 
-                {/* Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-1">
-                    <h3
-                      className={`font-display text-sm font-semibold ${
-                        status === "done" ? "text-gold" : status === "running" ? "text-foreground" : "text-muted-foreground"
-                      }`}
-                    >
+                    <h3 className={`font-display text-sm ${
+                      status === "done" ? "text-primary" : status === "running" ? "text-foreground" : "text-muted-foreground"
+                    }`}>
                       {step.label}
                     </h3>
                     {status === "done" && (
-                      <span className="text-[10px] text-gold/80 font-medium animate-fade-in">
+                      <span className="font-sans text-[10px] font-light text-primary animate-fade-in">
                         {totalLeads} {step.detail}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="font-sans text-[11px] font-light text-muted-foreground">
                     {status === "done" ? "Completado" : step.description}
                   </p>
 
-                  {/* Progress bar */}
                   {isActive && status === "running" && (
-                    <div className="mt-3 h-1 w-full rounded-full bg-secondary/60 overflow-hidden">
+                    <div className="mt-3 h-[1px] w-full bg-border overflow-hidden">
                       <div
-                        className="h-full rounded-full gold-gradient transition-all duration-75"
+                        className="h-full bg-primary transition-all duration-75"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
