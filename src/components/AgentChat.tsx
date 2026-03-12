@@ -1,46 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { Search, ArrowRight, RotateCcw } from "lucide-react";
-import { filterLeads, type Lead } from "@/data/leads";
+import { filterLeads, searchDatabase, type Lead } from "@/data/leads";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface Message {
-  role: "agent" | "user";
+  role: "user" | "assistant";
   content: string;
 }
-
-interface AgentState {
-  step: number;
-  sector?: string;
-  location?: string;
-  tierLabel?: string;
-  minScore?: number;
-}
-
-const QUESTIONS: { key: keyof AgentState; text: string; options: string[] }[] = [
-  {
-    key: "sector",
-    text: "¿En qué sector te gustaría buscar?",
-    options: ["Family Office", "Financial Services", "Retail & Luxury", "Real Estate", "Technology", "Energy & Commodities", "Todos"],
-  },
-  {
-    key: "location",
-    text: "¿Desde qué región prefieres que operen?",
-    options: ["Europa", "Norteamérica", "Latinoamérica", "Medio Oriente", "Asia", "Cualquiera"],
-  },
-  {
-    key: "tierLabel",
-    text: "¿Qué nivel de patrimonio buscas?",
-    options: ["Ultra High", "High", "Medium", "Cualquiera"],
-  },
-  {
-    key: "minScore",
-    text: "¿Cuál es el score RIT mínimo?",
-    options: ["90+ (Solo top)", "80+ (Alta calidad)", "70+ (Amplio)", "Sin mínimo"],
-  },
-];
-
-const locationMap: Record<string, string> = {
-  Europa: "europa", Norteamérica: "usa", Latinoamérica: "", "Medio Oriente": "dubai", Asia: "", Cualquiera: "",
-};
 
 interface AgentChatProps {
   onResultsFound: (leads: Lead[], filters?: Record<string, any>) => void;
@@ -49,7 +16,6 @@ interface AgentChatProps {
 
 const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [state, setState] = useState<AgentState>({ step: -1 });
   const [isTyping, setIsTyping] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [searchComplete, setSearchComplete] = useState(false);
@@ -60,95 +26,115 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const addAgentMessage = (text: string) =>
-    new Promise<void>((resolve) => {
-      setIsTyping(true);
-      setTimeout(() => {
-        setMessages((prev) => [...prev, { role: "agent", content: text }]);
-        setIsTyping(false);
-        resolve();
-      }, 500 + Math.random() * 300);
-    });
+  const callAgent = async (conversationMessages: Message[]) => {
+    setIsTyping(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("agent-chat", {
+        body: { messages: conversationMessages },
+      });
 
-  const startAgent = async (initialQuery?: string) => {
-    setStarted(true);
-    if (initialQuery) {
-      setMessages([{ role: "user", content: initialQuery }]);
-      await addAgentMessage("Perfecto, vamos a refinar tu búsqueda.");
-    }
-    setState({ step: 0 });
-    await addAgentMessage(QUESTIONS[0].text);
-  };
+      if (error) throw error;
 
-  const handleOptionClick = async (option: string) => {
-    if (searchComplete) return;
-    setMessages((prev) => [...prev, { role: "user", content: option }]);
+      const choice = data?.choices?.[0];
+      if (!choice) throw new Error("No response from AI");
 
-    const currentQ = QUESTIONS[state.step];
-    const newState = { ...state };
+      const msg = choice.message;
 
-    if (currentQ.key === "sector") newState.sector = option === "Todos" ? undefined : option;
-    else if (currentQ.key === "location") newState.location = option === "Cualquiera" ? undefined : locationMap[option] || option.toLowerCase();
-    else if (currentQ.key === "tierLabel") newState.tierLabel = option === "Cualquiera" ? undefined : option;
-    else if (currentQ.key === "minScore") {
-      if (option.startsWith("90")) newState.minScore = 90;
-      else if (option.startsWith("80")) newState.minScore = 80;
-      else if (option.startsWith("70")) newState.minScore = 70;
-      else newState.minScore = undefined;
-    }
+      // Check if AI called execute_search
+      if (msg.tool_calls && msg.tool_calls.length > 0) {
+        const toolCall = msg.tool_calls[0];
+        if (toolCall.function?.name === "execute_search") {
+          const filters = JSON.parse(toolCall.function.arguments || "{}");
+          
+          // Add a searching message
+          setMessages((prev) => [
+            ...prev,
+            { role: "assistant", content: "Buscando perfiles en la base de datos…" },
+          ]);
+          setIsTyping(false);
 
-    newState.step = state.step + 1;
-    setState(newState);
+          // Execute the search
+          setTimeout(() => {
+            const results = filterLeads({
+              sector: filters.sector || undefined,
+              location: filters.location || undefined,
+              tierLabel: filters.tierLabel || undefined,
+              minScore: filters.minScore || undefined,
+            });
 
-    if (newState.step < QUESTIONS.length) {
-      await addAgentMessage(QUESTIONS[newState.step].text);
-    } else {
-      await addAgentMessage("Buscando perfiles en la base de datos…");
-      setTimeout(async () => {
-        const results = filterLeads({
-          sector: newState.sector, location: newState.location,
-          tierLabel: newState.tierLabel as any, minScore: newState.minScore,
-        });
-        if (results.length > 0) {
-          await addAgentMessage(`**${results.length} inversores** encontrados.`);
-          setSearchComplete(true);
-          onResultsFound(results, { sector: newState.sector, location: newState.location, tierLabel: newState.tierLabel, minScore: newState.minScore });
-        } else {
-          const broad = filterLeads({ sector: newState.sector, minScore: newState.minScore ? newState.minScore - 10 : undefined });
-          if (broad.length > 0) {
-            await addAgentMessage(`Criterios ampliados: **${broad.length} inversores** relevantes.`);
-            setSearchComplete(true);
-            onResultsFound(broad, { sector: newState.sector, minScore: newState.minScore });
-          } else {
-            const { searchDatabase } = await import("@/data/leads");
-            await addAgentMessage("Mostrando toda la base de datos.");
-            setSearchComplete(true);
-            onResultsFound(searchDatabase, {});
-          }
+            if (results.length > 0) {
+              setMessages((prev) => [
+                ...prev,
+                { role: "assistant", content: `**${results.length} inversores** encontrados que coinciden con tu búsqueda.` },
+              ]);
+              setSearchComplete(true);
+              onResultsFound(results, filters);
+            } else {
+              // Broaden search
+              const broad = filterLeads({
+                sector: filters.sector || undefined,
+                minScore: filters.minScore ? filters.minScore - 10 : undefined,
+              });
+              if (broad.length > 0) {
+                setMessages((prev) => [
+                  ...prev,
+                  { role: "assistant", content: `Criterios ampliados: **${broad.length} inversores** relevantes encontrados.` },
+                ]);
+                setSearchComplete(true);
+                onResultsFound(broad, filters);
+              } else {
+                setMessages((prev) => [
+                  ...prev,
+                  { role: "assistant", content: `Mostrando toda la base de datos: **${searchDatabase.length} inversores**.` },
+                ]);
+                setSearchComplete(true);
+                onResultsFound(searchDatabase, {});
+              }
+            }
+          }, 800);
+          return;
         }
-      }, 1000);
+      }
+
+      // Regular text response (follow-up question)
+      if (msg.content) {
+        setMessages((prev) => [
+          ...prev,
+          { role: "assistant", content: msg.content },
+        ]);
+      }
+    } catch (err) {
+      console.error("Agent error:", err);
+      toast.error("Error al conectar con el agente. Intenta de nuevo.");
+    } finally {
+      setIsTyping(false);
     }
   };
 
-  const handleSend = () => {
-    if (!inputValue.trim()) return;
+  const handleSend = async () => {
+    if (!inputValue.trim() || isTyping) return;
+    const text = inputValue.trim();
+    setInputValue("");
+
     if (!started) {
-      startAgent(inputValue.trim());
-      setInputValue("");
+      setStarted(true);
+      const newMessages: Message[] = [{ role: "user", content: text }];
+      setMessages(newMessages);
+      await callAgent(newMessages);
       return;
     }
-    if (searchComplete || state.step < 0) return;
-    handleOptionClick(inputValue.trim());
-    setInputValue("");
-  };
 
-  const currentQuestion = state.step >= 0 && state.step < QUESTIONS.length ? QUESTIONS[state.step] : null;
+    if (searchComplete) return;
+
+    const newMessages = [...messages, { role: "user" as const, content: text }];
+    setMessages(newMessages);
+    await callAgent(newMessages);
+  };
 
   // ── Hero search box (not started) ──
   if (!started) {
     return (
       <div className="w-full max-w-3xl mx-auto px-4">
-        {/* Large search input */}
         <div className="relative group">
           <div className="absolute -inset-[1px] rounded-2xl bg-gradient-to-r from-transparent via-[hsl(var(--gold)/0.15)] to-transparent opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-500" />
           <div className="relative flex items-center rounded-2xl bg-card border border-border/80 overflow-hidden transition-all duration-300 group-focus-within:border-[hsl(var(--gold-dim))] group-focus-within:shadow-[0_0_60px_hsl(var(--gold)/0.06)]">
@@ -175,12 +161,20 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
           {[
             "Family Offices en Europa",
             "UHNW inversores Real Estate",
-            "Financial Services Norteamérica",
-            "Tech investors Asia",
+            "Private Equity con score alto",
+            "Tech investors post-exit",
           ].map((s) => (
             <button
               key={s}
-              onClick={() => startAgent(s)}
+              onClick={() => {
+                setInputValue(s);
+                setTimeout(() => {
+                  setStarted(true);
+                  const newMessages: Message[] = [{ role: "user", content: s }];
+                  setMessages(newMessages);
+                  callAgent(newMessages);
+                }, 0);
+              }}
               className="text-[11px] text-muted-foreground border border-border/50 rounded-full px-4 py-1.5 hover:border-[hsl(var(--gold-dim)/0.4)] hover:text-foreground transition-all duration-200"
             >
               {s}
@@ -191,10 +185,9 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
     );
   }
 
-  // ── Conversation flow (inline, no card wrapper) ──
+  // ── Conversation flow ──
   return (
     <div className="w-full max-w-3xl mx-auto px-4 animate-fade-in">
-      {/* Conversation thread */}
       <div className="space-y-4 mb-6 max-h-[400px] overflow-y-auto pr-2">
         {messages.map((msg, i) => (
           <div key={i} className={`flex animate-fade-in ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
@@ -228,37 +221,24 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Options */}
-      {!searchComplete && currentQuestion && !isTyping && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            {currentQuestion.options.map((opt) => (
-              <button
-                key={opt}
-                onClick={() => handleOptionClick(opt)}
-                className="rounded-full border border-border/60 bg-card/60 px-4 py-2 text-xs text-secondary-foreground hover:text-foreground hover:border-[hsl(var(--gold-dim)/0.5)] hover:bg-card transition-all duration-200"
-              >
-                {opt}
-              </button>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSend()}
-              placeholder="Escribe tu respuesta…"
-              className="flex-1 rounded-xl bg-card border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[hsl(var(--gold-dim))] transition-colors"
-            />
-            <button
-              onClick={handleSend}
-              disabled={!inputValue.trim()}
-              className="rounded-xl gold-gradient px-4 py-3 text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-30"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+      {/* Input */}
+      {!searchComplete && !isTyping && (
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            placeholder="Escribe tu respuesta…"
+            className="flex-1 rounded-xl bg-card border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[hsl(var(--gold-dim))] transition-colors"
+          />
+          <button
+            onClick={handleSend}
+            disabled={!inputValue.trim()}
+            className="rounded-xl gold-gradient px-4 py-3 text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-30"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       )}
 
