@@ -402,6 +402,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$70M – $180M USD",
     sector: "Pharma & Healthcare",
     aiSummary: "Presidente de farmacéutica suiza cotizada. Coleccionista de propiedades históricas. Busca mansión modernista en zona alta de Barcelona.",
+    interests: ["Propiedades históricas modernistas", "Medicina regenerativa", "Coleccionismo de manuscritos"],
+    wealthSignals: ["Mansión en Küsnacht (Zúrich)", "Colección de manuscritos medievales", "Participación del 15% en Müller Pharma (cap. €2B)"],
+    education: "Dr. Med., Universität Basel; MBA, IMD Lausanne",
+    recentNews: ["Müller Pharma lanzó fármaco blockbuster con ventas de €800M (2025)", "Adquirió manuscrito del s.XV en subasta Christie's"],
   },
 ];
 
