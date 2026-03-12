@@ -22,6 +22,10 @@ export interface Lead {
   aiSummary: string;
   enriched?: boolean;
   sector: string;
+  interests: string[];
+  wealthSignals: string[];
+  education: string;
+  recentNews: string[];
 }
 
 const photos = [lead1, lead2, lead3, lead4, lead5];
