@@ -138,6 +138,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$40M – $100M USD",
     sector: "Financial Services",
     aiSummary: "Asesora patrimonial suiza con extensa red de clientes HNW europeos. Explora oportunidades en edificios art-déco del Eixample barcelonés.",
+    interests: ["Arquitectura art-déco", "Ópera (patronato Teatro alla Scala)", "Esquí alpino"],
+    wealthSignals: ["Chalet en St. Moritz", "Propiedad en Lago di Como", "AuM personal >$40M"],
+    education: "Lic. Economía, Universität Zürich; CFA Charterholder",
+    recentNews: ["Castellani WA superó $2B AuM (Feb 2026)", "Mencionada en Forbes DACH 'Top Wealth Advisors'"],
   },
   {
     id: "8",
