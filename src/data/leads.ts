@@ -100,6 +100,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$25M – $70M USD",
     sector: "Family Office",
     aiSummary: "Directora de inversiones de family office brasileño con USD 200M bajo gestión. Expandiendo posiciones inmobiliarias en Europa como diversificación geográfica.",
+    interests: ["Diversificación geográfica", "Proptech", "Sostenibilidad ESG"],
+    wealthSignals: ["Apartamento en Park Avenue NYC", "Hacienda de 200ha en São Paulo", "Board Natura &Co"],
+    education: "MBA, INSEAD; Ing. Civil, USP São Paulo",
+    recentNews: ["FO cerró ronda de co-inversión de $80M (Dic 2025)", "Ponente en Latin Finance Summit"],
   },
 
   // ── FINANCIAL SERVICES ──
