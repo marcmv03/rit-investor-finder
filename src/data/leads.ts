@@ -472,3 +472,44 @@ export function removeSavedLead(id: string): void {
 export function isLeadSaved(id: string): boolean {
   return getSavedLeads().some((l) => l.id === id);
 }
+
+// ── Search history ──
+export interface SavedSearch {
+  id: string;
+  timestamp: number;
+  filters: {
+    sector?: string;
+    location?: string;
+    tierLabel?: string;
+    minScore?: number;
+  };
+  leads: Lead[];
+}
+
+const SEARCHES_KEY = "aureum_saved_searches";
+
+export function getSavedSearches(): SavedSearch[] {
+  try {
+    const raw = localStorage.getItem(SEARCHES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveSearch(filters: SavedSearch["filters"], leads: Lead[]): void {
+  const searches = getSavedSearches();
+  searches.unshift({
+    id: crypto.randomUUID(),
+    timestamp: Date.now(),
+    filters,
+    leads,
+  });
+  // Keep last 20 searches
+  localStorage.setItem(SEARCHES_KEY, JSON.stringify(searches.slice(0, 20)));
+}
+
+export function deleteSavedSearch(id: string): void {
+  const searches = getSavedSearches().filter((s) => s.id !== id);
+  localStorage.setItem(SEARCHES_KEY, JSON.stringify(searches));
+}
