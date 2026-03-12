@@ -212,6 +212,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$35M – $90M USD",
     sector: "Retail & Luxury",
     aiSummary: "Fundador de grupo de retail de moda con presencia en 8 países europeos. Interesado en locales comerciales premium en el eje de lujo de Barcelona.",
+    interests: ["Retail de moda premium", "Diseño industrial italiano", "Automóviles clásicos Ferrari"],
+    wealthSignals: ["Villa en Lago di Garda", "Colección de Ferrari vintage (8 unidades)", "Palazzo en Milán centro"],
+    education: "Laurea in Economia, Università Bocconi",
+    recentNews: ["Bianchi RH abrió 12 tiendas nuevas en Europa (2025)", "Inversor ángel en startup de moda sostenible"],
   },
   {
     id: "12",
