@@ -268,6 +268,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$10M – $30M USD",
     sector: "Real Estate",
     aiSummary: "Promotor inmobiliario turco con 15 años de experiencia. Explorando mercado residencial de Valencia como nueva frontera de inversión.",
+    interests: ["Desarrollo residencial mediterráneo", "Navegación a vela", "Gastronomía turca"],
+    wealthSignals: ["3 proyectos en desarrollo en Estambul (valor €45M)", "Yalı en el Bósforo", "Membresía Istanbul Golf Club"],
+    education: "BSc Architecture, Istanbul Technical University",
+    recentNews: ["Petrov Dev entregó complejo de 200 unidades en Estambul (2025)", "Exploración de mercado en Valencia reportada por Idealista"],
   },
 
   // ── TECHNOLOGY ──
