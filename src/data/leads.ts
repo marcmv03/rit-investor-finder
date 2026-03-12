@@ -344,6 +344,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$12M – $28M USD",
     sector: "Energy & Commodities",
     aiSummary: "Directora de inversiones de grupo de recursos naturales. Primera incursión en real estate europeo, fase de exploración de mercado.",
+    interests: ["Diversificación inmobiliaria", "Ballet clásico", "Esquí en los Alpes"],
+    wealthSignals: ["Dacha de lujo en las afueras de Almaty", "Apartamento en Zúrich", "Inversiones en minas de cobre"],
+    education: "MSc Economics, Moscow State University; CFA",
+    recentNews: ["Volkov Resources reportó ingresos récord de $450M (2025)", "Primera visita a ferias inmobiliarias en Madrid"],
   },
 
   // ── HOSPITALITY ──
