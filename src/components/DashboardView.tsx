@@ -199,7 +199,7 @@ const DashboardView = () => {
                     tickLine={false}
                   />
                   <YAxis hide />
-                  <Tooltip content={<CustomTooltip />} />
+                   <RechartsTooltip content={<CustomTooltip />} />
                   <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                     {tierData.map((entry, idx) => (
                       <Cell
