@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Search, Sparkles, ArrowRight, RotateCcw } from "lucide-react";
+import { Search, ArrowRight, RotateCcw } from "lucide-react";
 import { filterLeads, type Lead } from "@/data/leads";
 
 interface Message {
@@ -18,12 +18,12 @@ interface AgentState {
 const QUESTIONS: { key: keyof AgentState; text: string; options: string[] }[] = [
   {
     key: "sector",
-    text: "¿En qué sector te gustaría buscar inversores?",
+    text: "¿En qué sector te gustaría buscar?",
     options: ["Family Office", "Financial Services", "Retail & Luxury", "Real Estate", "Technology", "Energy & Commodities", "Todos"],
   },
   {
     key: "location",
-    text: "¿Desde qué región geográfica prefieres que operen?",
+    text: "¿Desde qué región prefieres que operen?",
     options: ["Europa", "Norteamérica", "Latinoamérica", "Medio Oriente", "Asia", "Cualquiera"],
   },
   {
@@ -33,18 +33,13 @@ const QUESTIONS: { key: keyof AgentState; text: string; options: string[] }[] = 
   },
   {
     key: "minScore",
-    text: "¿Cuál es el score RIT mínimo aceptable?",
+    text: "¿Cuál es el score RIT mínimo?",
     options: ["90+ (Solo top)", "80+ (Alta calidad)", "70+ (Amplio)", "Sin mínimo"],
   },
 ];
 
 const locationMap: Record<string, string> = {
-  Europa: "europa",
-  Norteamérica: "usa",
-  Latinoamérica: "",
-  "Medio Oriente": "dubai",
-  Asia: "",
-  Cualquiera: "",
+  Europa: "europa", Norteamérica: "usa", Latinoamérica: "", "Medio Oriente": "dubai", Asia: "", Cualquiera: "",
 };
 
 interface AgentChatProps {
@@ -75,9 +70,12 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
       }, 500 + Math.random() * 300);
     });
 
-  const startAgent = async () => {
+  const startAgent = async (initialQuery?: string) => {
     setStarted(true);
-    await addAgentMessage("Bienvenido. Voy a encontrar los inversores HNWI ideales para ti.");
+    if (initialQuery) {
+      setMessages([{ role: "user", content: initialQuery }]);
+      await addAgentMessage("Perfecto, vamos a refinar tu búsqueda.");
+    }
     setState({ step: 0 });
     await addAgentMessage(QUESTIONS[0].text);
   };
@@ -105,27 +103,25 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
     if (newState.step < QUESTIONS.length) {
       await addAgentMessage(QUESTIONS[newState.step].text);
     } else {
-      await addAgentMessage("Analizando base de datos de inversores…");
+      await addAgentMessage("Buscando perfiles en la base de datos…");
       setTimeout(async () => {
         const results = filterLeads({
-          sector: newState.sector,
-          location: newState.location,
-          tierLabel: newState.tierLabel as any,
-          minScore: newState.minScore,
+          sector: newState.sector, location: newState.location,
+          tierLabel: newState.tierLabel as any, minScore: newState.minScore,
         });
         if (results.length > 0) {
-          await addAgentMessage(`He encontrado **${results.length} inversores** que coinciden con tu perfil ideal.`);
+          await addAgentMessage(`**${results.length} inversores** encontrados.`);
           setSearchComplete(true);
           onResultsFound(results);
         } else {
           const broad = filterLeads({ sector: newState.sector, minScore: newState.minScore ? newState.minScore - 10 : undefined });
           if (broad.length > 0) {
-            await addAgentMessage(`Ampliando criterios: **${broad.length} inversores** relevantes encontrados.`);
+            await addAgentMessage(`Criterios ampliados: **${broad.length} inversores** relevantes.`);
             setSearchComplete(true);
             onResultsFound(broad);
           } else {
             const { searchDatabase } = await import("@/data/leads");
-            await addAgentMessage("Mostrando toda la base de datos para explorar.");
+            await addAgentMessage("Mostrando toda la base de datos.");
             setSearchComplete(true);
             onResultsFound(searchDatabase);
           }
@@ -135,137 +131,143 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
   };
 
   const handleSend = () => {
-    if (!inputValue.trim() || searchComplete || state.step < 0) return;
+    if (!inputValue.trim()) return;
+    if (!started) {
+      startAgent(inputValue.trim());
+      setInputValue("");
+      return;
+    }
+    if (searchComplete || state.step < 0) return;
     handleOptionClick(inputValue.trim());
     setInputValue("");
   };
 
   const currentQuestion = state.step >= 0 && state.step < QUESTIONS.length ? QUESTIONS[state.step] : null;
 
-  // ── Initial search box state ──
+  // ── Hero search box (not started) ──
   if (!started) {
     return (
-      <div className="w-full max-w-2xl mx-auto">
-        <div
-          onClick={startAgent}
-          className="group cursor-pointer rounded-2xl border border-border bg-card/60 backdrop-blur-xl px-6 py-5 flex items-center gap-4 transition-all duration-300 hover:border-gold-dim/40 hover:shadow-[0_0_40px_hsl(43_72%_55%/0.08)]"
-        >
-          <div className="h-11 w-11 rounded-xl gold-gradient flex items-center justify-center flex-shrink-0 shadow-lg">
-            <Search className="h-5 w-5 text-primary-foreground" />
+      <div className="w-full max-w-3xl mx-auto px-4">
+        {/* Large search input */}
+        <div className="relative group">
+          <div className="absolute -inset-[1px] rounded-2xl bg-gradient-to-r from-transparent via-[hsl(var(--gold)/0.15)] to-transparent opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-500" />
+          <div className="relative flex items-center rounded-2xl bg-card border border-border/80 overflow-hidden transition-all duration-300 group-focus-within:border-[hsl(var(--gold-dim))] group-focus-within:shadow-[0_0_60px_hsl(var(--gold)/0.06)]">
+            <Search className="h-5 w-5 text-muted-foreground ml-6 flex-shrink-0" />
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSend()}
+              placeholder="Buscar inversores HNWI por sector, región, patrimonio…"
+              className="flex-1 bg-transparent border-none px-4 py-6 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
+            />
+            <button
+              onClick={handleSend}
+              className="mr-4 h-10 w-10 rounded-xl gold-gradient flex items-center justify-center text-primary-foreground hover:opacity-90 transition-opacity flex-shrink-0"
+            >
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
-          <div className="flex-1">
-            <p className="text-foreground text-sm font-medium">Buscar inversores HNWI…</p>
-            <p className="text-muted-foreground text-xs mt-0.5">Prospección asistida por IA</p>
-          </div>
-          <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-gold transition-colors" />
         </div>
 
-        {/* Quick suggestions */}
-        <div className="flex flex-wrap gap-2 mt-4 justify-center">
-          {["Family Offices en Europa", "UHNW Real Estate", "Tech investors Asia"].map((s) => (
-            <span key={s} className="text-[11px] text-muted-foreground border border-border/60 rounded-full px-3 py-1 hover:border-gold-dim/30 hover:text-foreground cursor-pointer transition-all" onClick={startAgent}>
+        {/* Suggestions */}
+        <div className="flex flex-wrap gap-2 mt-5 justify-center">
+          {[
+            "Family Offices en Europa",
+            "UHNW inversores Real Estate",
+            "Financial Services Norteamérica",
+            "Tech investors Asia",
+          ].map((s) => (
+            <button
+              key={s}
+              onClick={() => startAgent(s)}
+              className="text-[11px] text-muted-foreground border border-border/50 rounded-full px-4 py-1.5 hover:border-[hsl(var(--gold-dim)/0.4)] hover:text-foreground transition-all duration-200"
+            >
               {s}
-            </span>
+            </button>
           ))}
         </div>
       </div>
     );
   }
 
-  // ── Active conversation ──
+  // ── Conversation flow (inline, no card wrapper) ──
   return (
-    <div className="w-full max-w-2xl mx-auto animate-fade-in">
-      <div className="rounded-2xl border border-border bg-card/40 backdrop-blur-xl overflow-hidden shadow-[0_8px_60px_hsl(220_20%_4%/0.5)]">
-        {/* Header bar */}
-        <div className="px-5 py-3 border-b border-border/60 flex items-center gap-3">
-          <div className="h-8 w-8 rounded-lg gold-gradient flex items-center justify-center">
-            <Sparkles className="h-3.5 w-3.5 text-primary-foreground" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-foreground tracking-wide">AUREUM AGENT</p>
-            <p className="text-[10px] text-muted-foreground">Prospección inteligente</p>
-          </div>
-          {searchComplete && onReset && (
-            <button onClick={onReset} className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-gold transition-colors">
-              <RotateCcw className="h-3 w-3" /> Nueva búsqueda
-            </button>
-          )}
-        </div>
-
-        {/* Messages */}
-        <div className="h-[300px] overflow-y-auto px-5 py-4 space-y-3 scrollbar-thin">
-          {messages.map((msg, i) => (
-            <div key={i} className={`flex gap-2.5 animate-fade-in ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-              {msg.role === "agent" && (
-                <div className="h-6 w-6 rounded-md bg-secondary flex-shrink-0 flex items-center justify-center mt-0.5">
-                  <Sparkles className="h-3 w-3 text-gold" />
-                </div>
-              )}
-              <div className={`max-w-[80%] rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
-                msg.role === "user"
-                  ? "bg-primary/10 text-foreground border border-primary/15"
-                  : "bg-secondary/50 text-secondary-foreground border border-border/40"
-              }`}>
+    <div className="w-full max-w-3xl mx-auto px-4 animate-fade-in">
+      {/* Conversation thread */}
+      <div className="space-y-4 mb-6 max-h-[400px] overflow-y-auto pr-2">
+        {messages.map((msg, i) => (
+          <div key={i} className={`flex animate-fade-in ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+            <div className={`max-w-[75%] ${
+              msg.role === "user"
+                ? "rounded-2xl rounded-br-md bg-[hsl(var(--gold)/0.08)] border border-[hsl(var(--gold)/0.12)] px-5 py-3"
+                : "rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3"
+            }`}>
+              <p className="text-[13px] leading-relaxed text-foreground">
                 {msg.content.split("**").map((part, j) =>
                   j % 2 === 1
                     ? <strong key={j} className="text-gold font-semibold">{part}</strong>
                     : <span key={j}>{part}</span>
                 )}
-              </div>
+              </p>
             </div>
-          ))}
+          </div>
+        ))}
 
-          {isTyping && (
-            <div className="flex gap-2.5 animate-fade-in">
-              <div className="h-6 w-6 rounded-md bg-secondary flex-shrink-0 flex items-center justify-center mt-0.5">
-                <Sparkles className="h-3 w-3 text-gold" />
+        {isTyping && (
+          <div className="flex justify-start animate-fade-in">
+            <div className="rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3">
+              <div className="flex gap-1.5 items-center h-5">
+                {[0, 150, 300].map((d) => (
+                  <span key={d} className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse" style={{ animationDelay: `${d}ms` }} />
+                ))}
               </div>
-              <div className="bg-secondary/50 border border-border/40 rounded-xl px-4 py-3">
-                <div className="flex gap-1">
-                  {[0, 150, 300].map((d) => (
-                    <span key={d} className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse" style={{ animationDelay: `${d}ms` }} />
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Options + Input */}
-        {!searchComplete && currentQuestion && !isTyping && (
-          <div className="px-5 pb-4 border-t border-border/40 pt-3">
-            <div className="flex flex-wrap gap-1.5 mb-3">
-              {currentQuestion.options.map((opt) => (
-                <button
-                  key={opt}
-                  onClick={() => handleOptionClick(opt)}
-                  className="rounded-lg bg-secondary/70 border border-border/60 px-3 py-1.5 text-[11px] text-secondary-foreground hover:text-foreground hover:border-gold-dim/40 transition-all"
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSend()}
-                placeholder="Escribe tu respuesta…"
-                className="flex-1 rounded-lg bg-background border border-border px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/30"
-              />
-              <button
-                onClick={handleSend}
-                disabled={!inputValue.trim()}
-                className="rounded-lg gold-gradient px-3 py-2 text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-30"
-              >
-                <ArrowRight className="h-4 w-4" />
-              </button>
             </div>
           </div>
         )}
+        <div ref={messagesEndRef} />
       </div>
+
+      {/* Options */}
+      {!searchComplete && currentQuestion && !isTyping && (
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {currentQuestion.options.map((opt) => (
+              <button
+                key={opt}
+                onClick={() => handleOptionClick(opt)}
+                className="rounded-full border border-border/60 bg-card/60 px-4 py-2 text-xs text-secondary-foreground hover:text-foreground hover:border-[hsl(var(--gold-dim)/0.5)] hover:bg-card transition-all duration-200"
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSend()}
+              placeholder="Escribe tu respuesta…"
+              className="flex-1 rounded-xl bg-card border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[hsl(var(--gold-dim))] transition-colors"
+            />
+            <button
+              onClick={handleSend}
+              disabled={!inputValue.trim()}
+              className="rounded-xl gold-gradient px-4 py-3 text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-30"
+            >
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Reset */}
+      {searchComplete && onReset && (
+        <button onClick={onReset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-gold transition-colors mt-2">
+          <RotateCcw className="h-3 w-3" /> Nueva búsqueda
+        </button>
+      )}
     </div>
   );
 };
