@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Search, ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowRight, RotateCcw } from "lucide-react";
 import { filterLeads, type Lead } from "@/data/leads";
 
 interface Message {
@@ -110,13 +110,13 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
           tierLabel: newState.tierLabel as any, minScore: newState.minScore,
         });
         if (results.length > 0) {
-          await addAgentMessage(`**${results.length} inversores** encontrados.`);
+          await addAgentMessage(`${results.length} inversores encontrados.`);
           setSearchComplete(true);
           onResultsFound(results, { sector: newState.sector, location: newState.location, tierLabel: newState.tierLabel, minScore: newState.minScore });
         } else {
           const broad = filterLeads({ sector: newState.sector, minScore: newState.minScore ? newState.minScore - 10 : undefined });
           if (broad.length > 0) {
-            await addAgentMessage(`Criterios ampliados: **${broad.length} inversores** relevantes.`);
+            await addAgentMessage(`Criterios ampliados: ${broad.length} inversores relevantes.`);
             setSearchComplete(true);
             onResultsFound(broad, { sector: newState.sector, minScore: newState.minScore });
           } else {
@@ -144,44 +144,37 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
 
   const currentQuestion = state.step >= 0 && state.step < QUESTIONS.length ? QUESTIONS[state.step] : null;
 
-  // ── Hero search box (not started) ──
+  // ── Hero search box ──
   if (!started) {
     return (
-      <div className="w-full max-w-3xl mx-auto px-4">
-        {/* Large search input */}
-        <div className="relative group">
-          <div className="absolute -inset-[1px] rounded-2xl bg-gradient-to-r from-transparent via-[hsl(var(--gold)/0.15)] to-transparent opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-500" />
-          <div className="relative flex items-center rounded-2xl bg-card border border-border/80 overflow-hidden transition-all duration-300 group-focus-within:border-[hsl(var(--gold-dim))] group-focus-within:shadow-[0_0_60px_hsl(var(--gold)/0.06)]">
-            <Search className="h-5 w-5 text-muted-foreground ml-6 flex-shrink-0" />
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSend()}
-              placeholder="Buscar inversores HNWI por sector, región, patrimonio…"
-              className="flex-1 bg-transparent border-none px-4 py-6 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
-            />
-            <button
-              onClick={handleSend}
-              className="mr-4 h-10 w-10 rounded-xl gold-gradient flex items-center justify-center text-primary-foreground hover:opacity-90 transition-opacity flex-shrink-0"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+      <div className="w-full max-w-2xl mx-auto">
+        <div className="flex items-center border border-border overflow-hidden">
+          <input
+            type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            placeholder="Introduce tu petición (ej: CEOs en Barcelona con +10M facturación)"
+            className="flex-1 bg-transparent px-6 py-5 text-sm font-sans font-light text-foreground placeholder:text-muted-foreground focus:outline-none"
+          />
         </div>
+        <button
+          onClick={handleSend}
+          className="w-full mt-4 bg-primary text-primary-foreground px-6 py-4 font-display text-xs font-bold uppercase tracking-[0.2em] hover:opacity-90 transition-opacity"
+        >
+          Iniciar Búsqueda Agéntica
+        </button>
 
-        {/* Suggestions */}
-        <div className="flex flex-wrap gap-2 mt-5 justify-center">
+        <div className="flex flex-wrap gap-3 mt-6 justify-center">
           {[
             "Family Offices en Europa",
             "UHNW inversores Real Estate",
-            "Financial Services Norteamérica",
-            "Tech investors Asia",
+            "CEOs tecnología Asia",
           ].map((s) => (
             <button
               key={s}
               onClick={() => startAgent(s)}
-              className="text-[11px] text-muted-foreground border border-border/50 rounded-full px-4 py-1.5 hover:border-[hsl(var(--gold-dim)/0.4)] hover:text-foreground transition-all duration-200"
+              className="font-sans text-[11px] font-light text-muted-foreground border border-border px-4 py-2 hover:border-primary hover:text-foreground transition-colors"
             >
               {s}
             </button>
@@ -191,24 +184,19 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
     );
   }
 
-  // ── Conversation flow (inline, no card wrapper) ──
+  // ── Conversation ──
   return (
-    <div className="w-full max-w-3xl mx-auto px-4 animate-fade-in">
-      {/* Conversation thread */}
-      <div className="space-y-4 mb-6 max-h-[400px] overflow-y-auto pr-2">
+    <div className="w-full max-w-2xl mx-auto animate-fade-in">
+      <div className="space-y-3 mb-6 max-h-[360px] overflow-y-auto">
         {messages.map((msg, i) => (
           <div key={i} className={`flex animate-fade-in ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[75%] ${
+            <div className={`max-w-[75%] px-5 py-3 ${
               msg.role === "user"
-                ? "rounded-2xl rounded-br-md bg-[hsl(var(--gold)/0.08)] border border-[hsl(var(--gold)/0.12)] px-5 py-3"
-                : "rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3"
+                ? "bg-secondary text-foreground"
+                : "border border-border text-foreground"
             }`}>
-              <p className="text-[13px] leading-relaxed text-foreground">
-                {msg.content.split("**").map((part, j) =>
-                  j % 2 === 1
-                    ? <strong key={j} className="text-gold font-semibold">{part}</strong>
-                    : <span key={j}>{part}</span>
-                )}
+              <p className="text-[13px] font-sans font-light leading-relaxed">
+                {msg.content}
               </p>
             </div>
           </div>
@@ -216,10 +204,10 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
 
         {isTyping && (
           <div className="flex justify-start animate-fade-in">
-            <div className="rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3">
+            <div className="border border-border px-5 py-3">
               <div className="flex gap-1.5 items-center h-5">
                 {[0, 150, 300].map((d) => (
-                  <span key={d} className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse" style={{ animationDelay: `${d}ms` }} />
+                  <span key={d} className="h-1 w-1 rounded-full bg-muted-foreground animate-pulse" style={{ animationDelay: `${d}ms` }} />
                 ))}
               </div>
             </div>
@@ -228,7 +216,6 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Options */}
       {!searchComplete && currentQuestion && !isTyping && (
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
@@ -236,36 +223,35 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
               <button
                 key={opt}
                 onClick={() => handleOptionClick(opt)}
-                className="rounded-full border border-border/60 bg-card/60 px-4 py-2 text-xs text-secondary-foreground hover:text-foreground hover:border-[hsl(var(--gold-dim)/0.5)] hover:bg-card transition-all duration-200"
+                className="border border-border px-4 py-2 text-xs font-sans font-light text-foreground hover:border-primary hover:text-primary transition-colors"
               >
                 {opt}
               </button>
             ))}
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-0">
             <input
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSend()}
               placeholder="Escribe tu respuesta…"
-              className="flex-1 rounded-xl bg-card border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[hsl(var(--gold-dim))] transition-colors"
+              className="flex-1 border border-border px-4 py-3 text-sm font-sans font-light text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
             />
             <button
               onClick={handleSend}
               disabled={!inputValue.trim()}
-              className="rounded-xl gold-gradient px-4 py-3 text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-30"
+              className="bg-primary text-primary-foreground px-4 py-3 hover:opacity-90 transition-opacity disabled:opacity-30"
             >
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" strokeWidth={1} />
             </button>
           </div>
         </div>
       )}
 
-      {/* Reset */}
       {searchComplete && onReset && (
-        <button onClick={onReset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-gold transition-colors mt-2">
-          <RotateCcw className="h-3 w-3" /> Nueva búsqueda
+        <button onClick={onReset} className="flex items-center gap-1.5 text-xs font-sans font-light text-muted-foreground hover:text-primary transition-colors mt-3">
+          <RotateCcw className="h-3 w-3" strokeWidth={1} /> Nueva búsqueda
         </button>
       )}
     </div>
