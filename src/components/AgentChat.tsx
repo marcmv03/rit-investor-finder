@@ -43,7 +43,7 @@ const locationMap: Record<string, string> = {
 };
 
 interface AgentChatProps {
-  onResultsFound: (leads: Lead[]) => void;
+  onResultsFound: (leads: Lead[], filters?: Record<string, any>) => void;
   onReset?: () => void;
 }
 
