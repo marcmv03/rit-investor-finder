@@ -112,7 +112,7 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         if (results.length > 0) {
           await addAgentMessage(`**${results.length} inversores** encontrados.`);
           setSearchComplete(true);
-          onResultsFound(results);
+          onResultsFound(results, { sector: newState.sector, location: newState.location, tierLabel: newState.tierLabel, minScore: newState.minScore });
         } else {
           const broad = filterLeads({ sector: newState.sector, minScore: newState.minScore ? newState.minScore - 10 : undefined });
           if (broad.length > 0) {
