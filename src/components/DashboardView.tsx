@@ -269,7 +269,7 @@ const DashboardView = () => {
                     tickLine={false}
                   />
                   <YAxis hide />
-                  <Tooltip content={<CustomTooltip />} />
+                  <RechartsTooltip content={<CustomTooltip />} />
                   <Area
                     type="monotone"
                     dataKey="leads"
