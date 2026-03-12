@@ -254,12 +254,11 @@ const ProspectTable = ({ leads, onSaved }: ProspectTableProps) => {
                     </td>
                   </tr>
 
-                  {/* Expanded enrichment detail */}
                   {isExpanded && (
                     <tr key={`${lead.id}-detail`} className="animate-fade-in">
                       <td colSpan={7} className="px-5 py-0">
-                        <div className="mx-4 mb-4 rounded-xl border border-[hsl(var(--gold)/0.12)] bg-[hsl(var(--gold)/0.02)] p-5">
-                          <div className="grid grid-cols-4 gap-6">
+                        <div className="mx-4 mb-4 rounded-xl border border-[hsl(var(--gold)/0.12)] bg-[hsl(var(--gold)/0.02)] p-6">
+                          <div className="grid grid-cols-3 gap-6">
                             {/* RIT Breakdown */}
                             <div className="space-y-3">
                               <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
@@ -270,52 +269,81 @@ const ProspectTable = ({ leads, onSaved }: ProspectTableProps) => {
                                 <ScoreBar label="Intention" value={lead.intention} />
                                 <ScoreBar label="Tier" value={lead.tier} />
                               </div>
-                            </div>
-
-                            {/* Tier & Status */}
-                            <div className="space-y-3">
-                              <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
-                                Clasificación
-                              </p>
-                              <div className="space-y-2">
+                              <div className="pt-2 border-t border-border/40 space-y-1.5">
                                 <div className="flex items-center gap-2">
-                                  <span
-                                    className={`text-sm font-display font-bold ${
-                                      lead.tierLabel === "Ultra High"
-                                        ? "text-gold"
-                                        : lead.tierLabel === "High"
-                                        ? "text-secondary-foreground"
-                                        : "text-muted-foreground"
-                                    }`}
-                                  >
-                                    {lead.tierLabel}
-                                  </span>
-                                </div>
-                                <div>
+                                  <span className={`text-sm font-display font-bold ${
+                                    lead.tierLabel === "Ultra High" ? "text-gold" : lead.tierLabel === "High" ? "text-secondary-foreground" : "text-muted-foreground"
+                                  }`}>{lead.tierLabel}</span>
                                   {lead.assetVerified ? (
-                                    <span className="inline-flex items-center gap-1.5 text-[11px] text-gold">
-                                      <ShieldCheck className="h-3.5 w-3.5" /> Asset Verified
+                                    <span className="inline-flex items-center gap-1 text-[10px] text-gold">
+                                      <ShieldCheck className="h-3 w-3" /> Verified
                                     </span>
                                   ) : (
-                                    <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                      <Clock className="h-3.5 w-3.5" /> Pendiente verificación
+                                    <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                                      <Clock className="h-3 w-3" /> Pending
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-[11px] text-muted-foreground">
-                                  {lead.netWorthRange}
-                                </p>
+                                <p className="text-[11px] text-muted-foreground">{lead.netWorthRange}</p>
+                                <p className="text-[11px] text-foreground font-medium">{lead.interestZone}</p>
                               </div>
                             </div>
 
-                            {/* Interest zone */}
+                            {/* Interests */}
                             <div className="space-y-3">
-                              <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
-                                Zona de interés
+                              <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium flex items-center gap-1.5">
+                                <Heart className="h-3 w-3 text-gold/60" /> Intereses Principales
                               </p>
-                              <p className="text-xs text-foreground font-medium">
-                                {lead.interestZone}
+                              <ul className="space-y-1.5">
+                                {lead.interests.map((interest, idx) => (
+                                  <li key={idx} className="flex items-start gap-2 text-[11px] text-secondary-foreground">
+                                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-gold/50 flex-shrink-0" />
+                                    {interest}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            {/* Wealth Signals */}
+                            <div className="space-y-3">
+                              <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium flex items-center gap-1.5">
+                                <Crown className="h-3 w-3 text-gold/60" /> Señales de Alto Patrimonio
                               </p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {lead.wealthSignals.map((signal, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="inline-flex items-center rounded-full border border-[hsl(var(--gold)/0.2)] bg-[hsl(var(--gold)/0.05)] px-2.5 py-1 text-[10px] text-gold"
+                                  >
+                                    {signal}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Education */}
+                            <div className="space-y-3">
+                              <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium flex items-center gap-1.5">
+                                <GraduationCap className="h-3 w-3 text-gold/60" /> Educación
+                              </p>
+                              <p className="text-[11px] text-secondary-foreground leading-relaxed">
+                                {lead.education}
+                              </p>
+                            </div>
+
+                            {/* Recent News */}
+                            <div className="space-y-3">
+                              <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium flex items-center gap-1.5">
+                                <Newspaper className="h-3 w-3 text-gold/60" /> Noticias Recientes
+                              </p>
+                              <ul className="space-y-1.5">
+                                {lead.recentNews.map((news, idx) => (
+                                  <li key={idx} className="flex items-start gap-2 text-[11px] text-secondary-foreground">
+                                    <Newspaper className="h-3 w-3 text-muted-foreground/40 mt-0.5 flex-shrink-0" />
+                                    {news}
+                                  </li>
+                                ))}
+                              </ul>
                             </div>
 
                             {/* AI Summary */}
