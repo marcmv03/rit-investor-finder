@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles, Save, Check, Eye, Loader2 } from "lucide-react";
+import { Sparkles, Save, Check, Eye, Loader2, Crown, GraduationCap, Heart } from "lucide-react";
 import type { Lead } from "@/data/leads";
 import { saveLead, isLeadSaved } from "@/data/leads";
 import RitRing from "./RitRing";
