@@ -174,6 +174,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$20M – $50M USD",
     sector: "Financial Services",
     aiSummary: "Gestor de cartera senior en división de patrimonio privado. Explora propiedades frente al mar en Barcelona para clientes japoneses HNW.",
+    interests: ["Propiedades frente al mar", "Gastronomía japonesa de autor", "Cerámica tradicional"],
+    wealthSignals: ["Apartamento en Roppongi Hills", "Membresía Tokyo American Club", "Inversión en sake premium"],
+    education: "BA Economics, Keio University; MBA, Columbia Business School",
+    recentNews: ["Nomura PW abrió oficina en Barcelona (Oct 2025)", "Entrevista en Nikkei sobre RE europeo para inversores asiáticos"],
   },
 
   // ── RETAIL / LUXURY ──
