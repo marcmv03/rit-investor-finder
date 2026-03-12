@@ -1,6 +1,30 @@
 import { useState, useEffect } from "react";
 import { Users, Zap, Crown, Clock, TrendingUp } from "lucide-react";
 import { getSavedLeads, getSavedSearches, type Lead } from "@/data/leads";
+import {
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  Radar,
+  AreaChart,
+  Area,
+  CartesianGrid,
+} from "recharts";
+
+const GOLD = "hsl(38, 55%, 58%)";
+const GOLD_DIM = "hsl(38, 40%, 45%)";
+const GOLD_LIGHT = "hsl(38, 60%, 72%)";
+const MUTED = "hsl(30, 10%, 60%)";
+const PIE_COLORS = [GOLD, GOLD_DIM, GOLD_LIGHT, MUTED, "hsl(30, 15%, 75%)"];
 
 const DashboardView = () => {
   const [crmLeads, setCrmLeads] = useState<Lead[]>([]);
@@ -12,7 +36,6 @@ const DashboardView = () => {
     const searches = getSavedSearches();
     setCrmLeads(leads);
     setTotalSearches(searches.length);
-    // Total unique leads found across all searches
     const allLeadIds = new Set<string>();
     searches.forEach((s) => s.leads.forEach((l) => allLeadIds.add(l.id)));
     setTotalFound(allLeadIds.size || leads.length);
@@ -22,19 +45,38 @@ const DashboardView = () => {
   const hoursAaved = (totalFound * 0.5).toFixed(1);
   const highQuality = crmLeads.filter((l) => l.ritScore >= 90).length;
 
-  // Sector distribution
+  // Sector distribution for pie chart
   const sectorCounts: Record<string, number> = {};
   crmLeads.forEach((l) => {
     sectorCounts[l.sector] = (sectorCounts[l.sector] || 0) + 1;
   });
-  const sectors = Object.entries(sectorCounts).sort((a, b) => b[1] - a[1]);
+  const sectorData = Object.entries(sectorCounts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, value]) => ({ name, value }));
 
-  // Tier distribution
-  const tierCounts = { "Ultra High": 0, High: 0, Medium: 0 };
-  crmLeads.forEach((l) => {
-    tierCounts[l.tierLabel] = (tierCounts[l.tierLabel] || 0) + 1;
-  });
-  const totalTier = crmLeads.length || 1;
+  // Tier distribution for bar chart
+  const tierData = [
+    { name: "Ultra High", count: crmLeads.filter((l) => l.tierLabel === "Ultra High").length },
+    { name: "High", count: crmLeads.filter((l) => l.tierLabel === "High").length },
+    { name: "Medium", count: crmLeads.filter((l) => l.tierLabel === "Medium").length },
+  ];
+
+  // Score distribution for radar
+  const avgR = crmLeads.length ? Math.round(crmLeads.reduce((s, l) => s + l.relevance, 0) / crmLeads.length) : 0;
+  const avgI = crmLeads.length ? Math.round(crmLeads.reduce((s, l) => s + l.intention, 0) / crmLeads.length) : 0;
+  const avgT = crmLeads.length ? Math.round(crmLeads.reduce((s, l) => s + l.tier, 0) / crmLeads.length) : 0;
+  const radarData = [
+    { metric: "Relevance", value: avgR },
+    { metric: "Intention", value: avgI },
+    { metric: "Tier", value: avgT },
+  ];
+
+  // Searches over time (simulated from saved searches)
+  const searches = getSavedSearches();
+  const timelineData = searches.slice(-8).map((s, i) => ({
+    name: `B${i + 1}`,
+    leads: s.leads.length,
+  }));
 
   const kpis = [
     { icon: Users, label: "HNWIs Encontrados", value: totalFound, sub: `en ${totalSearches} búsquedas` },
@@ -42,6 +84,18 @@ const DashboardView = () => {
     { icon: Clock, label: "Horas Ahorradas", value: hoursAaved, sub: "Total_HNWIs × 0.5h" },
     { icon: TrendingUp, label: "Score > 90", value: highQuality, sub: "leads de alta calidad" },
   ];
+
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload?.length) {
+      return (
+        <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-lg">
+          <p className="font-display font-semibold text-foreground">{label || payload[0].name}</p>
+          <p className="text-gold">{payload[0].value}</p>
+        </div>
+      );
+    }
+    return null;
+  };
 
   return (
     <div className="py-6 space-y-8 animate-fade-in">
@@ -79,35 +133,55 @@ const DashboardView = () => {
         })}
       </div>
 
+      {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Sector Distribution */}
+        {/* Sector Pie Chart */}
         <div className="rounded-xl border border-border/60 bg-card/50 backdrop-blur-sm p-6">
           <h3 className="font-display text-base font-semibold text-foreground mb-5">
             Distribución por Sector
           </h3>
-          {sectors.length === 0 ? (
+          {sectorData.length === 0 ? (
             <p className="text-sm text-muted-foreground">Guarda leads en el CRM para ver la distribución.</p>
           ) : (
-            <div className="space-y-3">
-              {sectors.map(([sector, count]) => (
-                <div key={sector} className="space-y-1.5">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-secondary-foreground">{sector}</span>
-                    <span className="text-gold font-medium">{count}</span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-secondary/60 overflow-hidden">
-                    <div
-                      className="h-full rounded-full gold-gradient transition-all duration-700"
-                      style={{ width: `${(count / crmLeads.length) * 100}%` }}
+            <div className="flex items-center gap-6">
+              <div className="w-48 h-48">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={sectorData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={45}
+                      outerRadius={75}
+                      paddingAngle={3}
+                      dataKey="value"
+                      stroke="none"
+                    >
+                      {sectorData.map((_, idx) => (
+                        <Cell key={idx} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip content={<CustomTooltip />} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex-1 space-y-2">
+                {sectorData.map((s, idx) => (
+                  <div key={s.name} className="flex items-center gap-2 text-xs">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
                     />
+                    <span className="text-secondary-foreground flex-1 truncate">{s.name}</span>
+                    <span className="text-gold font-medium">{s.value}</span>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </div>
 
-        {/* Tier Distribution */}
+        {/* Tier Bar Chart */}
         <div className="rounded-xl border border-border/60 bg-card/50 backdrop-blur-sm p-6">
           <h3 className="font-display text-base font-semibold text-foreground mb-5">
             Distribución por Tier
@@ -115,43 +189,96 @@ const DashboardView = () => {
           {crmLeads.length === 0 ? (
             <p className="text-sm text-muted-foreground">Guarda leads en el CRM para ver la distribución.</p>
           ) : (
-            <div className="space-y-5">
-              {(["Ultra High", "High", "Medium"] as const).map((tier) => {
-                const count = tierCounts[tier];
-                const pct = ((count / totalTier) * 100).toFixed(0);
-                return (
-                  <div key={tier} className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span
-                        className={`font-display text-sm font-semibold ${
-                          tier === "Ultra High"
-                            ? "text-gold"
-                            : tier === "High"
-                            ? "text-secondary-foreground"
-                            : "text-muted-foreground"
-                        }`}
-                      >
-                        {tier}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {count} ({pct}%)
-                      </span>
-                    </div>
-                    <div className="h-2 rounded-full bg-secondary/60 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-700 ${
-                          tier === "Ultra High"
-                            ? "gold-gradient"
-                            : tier === "High"
-                            ? "bg-gold-dim"
-                            : "bg-muted-foreground/30"
-                        }`}
-                        style={{ width: `${pct}%` }}
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={tierData} barSize={36}>
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 11, fill: "hsl(30, 10%, 60%)" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis hide />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                    {tierData.map((entry, idx) => (
+                      <Cell
+                        key={idx}
+                        fill={idx === 0 ? GOLD : idx === 1 ? GOLD_DIM : MUTED}
                       />
-                    </div>
-                  </div>
-                );
-              })}
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        {/* Radar Chart - Average Scores */}
+        <div className="rounded-xl border border-border/60 bg-card/50 backdrop-blur-sm p-6">
+          <h3 className="font-display text-base font-semibold text-foreground mb-5">
+            Score Promedio RIT
+          </h3>
+          {crmLeads.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Guarda leads para ver el análisis de scoring.</p>
+          ) : (
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
+                  <PolarGrid stroke="hsl(30, 10%, 80%)" strokeWidth={0.5} />
+                  <PolarAngleAxis
+                    dataKey="metric"
+                    tick={{ fontSize: 11, fill: "hsl(30, 10%, 60%)" }}
+                  />
+                  <Radar
+                    dataKey="value"
+                    stroke={GOLD}
+                    fill={GOLD}
+                    fillOpacity={0.15}
+                    strokeWidth={2}
+                  />
+                  <Tooltip content={<CustomTooltip />} />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        {/* Area Chart - Leads per Search */}
+        <div className="rounded-xl border border-border/60 bg-card/50 backdrop-blur-sm p-6">
+          <h3 className="font-display text-base font-semibold text-foreground mb-5">
+            Leads por Búsqueda
+          </h3>
+          {timelineData.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Realiza búsquedas para ver la tendencia.</p>
+          ) : (
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={timelineData}>
+                  <defs>
+                    <linearGradient id="goldGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={GOLD} stopOpacity={0.3} />
+                      <stop offset="100%" stopColor={GOLD} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(30, 10%, 88%)" />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 10, fill: "hsl(30, 10%, 60%)" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis hide />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Area
+                    type="monotone"
+                    dataKey="leads"
+                    stroke={GOLD}
+                    strokeWidth={2}
+                    fill="url(#goldGradient)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           )}
         </div>
