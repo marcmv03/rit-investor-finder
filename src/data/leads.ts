@@ -21,98 +21,311 @@ export interface Lead {
   netWorthRange: string;
   aiSummary: string;
   enriched?: boolean;
+  sector: string;
 }
 
-// Search database — raw results before enrichment
+const photos = [lead1, lead2, lead3, lead4, lead5];
+const pickPhoto = (i: number) => photos[i % photos.length];
+
 export const searchDatabase: Lead[] = [
+  // ── FAMILY OFFICE ──
   {
     id: "1",
     name: "Ricardo Montoya Velázquez",
     title: "CEO & Fundador",
     company: "Montoya Capital Partners",
-    photo: lead1,
+    photo: pickPhoto(0),
     location: "Ciudad de México, MX",
     interestZone: "Madrid — Barrio Salamanca",
-    ritScore: 96,
-    relevance: 98,
-    intention: 92,
-    tier: 97,
-    tierLabel: "Ultra High",
-    assetVerified: true,
+    ritScore: 96, relevance: 98, intention: 92, tier: 97,
+    tierLabel: "Ultra High", assetVerified: true,
     netWorthRange: "$50M – $120M USD",
-    aiSummary: "Inversor serial con historial de adquisiciones de propiedades prime en Europa. Actualmente diversificando su portafolio inmobiliario fuera de Latam. Ha mostrado interés activo en residencias de lujo en el distrito Salamanca de Madrid, con preferencia por edificios históricos con potencial de revalorización.",
+    sector: "Family Office",
+    aiSummary: "Inversor serial con historial de adquisiciones de propiedades prime en Europa. Actualmente diversificando su portafolio inmobiliario fuera de Latam.",
   },
   {
     id: "2",
     name: "Catherine Whitfield",
     title: "Managing Director",
     company: "Whitfield & Associates RE",
-    photo: lead2,
+    photo: pickPhoto(1),
     location: "Miami, FL, USA",
     interestZone: "Marbella — Golden Mile",
-    ritScore: 91,
-    relevance: 88,
-    intention: 95,
-    tier: 90,
-    tierLabel: "Ultra High",
-    assetVerified: true,
+    ritScore: 91, relevance: 88, intention: 95, tier: 90,
+    tierLabel: "Ultra High", assetVerified: true,
     netWorthRange: "$30M – $80M USD",
-    aiSummary: "Directora de un family office con base en Miami especializado en real estate de lujo. Ha cerrado 3 operaciones en la Costa del Sol en los últimos 18 meses. Busca villas frente al mar en Marbella para clientes UHNWI norteamericanos que buscan Golden Visa.",
+    sector: "Family Office",
+    aiSummary: "Directora de un family office con base en Miami especializado en real estate de lujo. Ha cerrado 3 operaciones en la Costa del Sol en los últimos 18 meses.",
   },
+  {
+    id: "6",
+    name: "Sebastian Hartmann",
+    title: "Principal",
+    company: "Hartmann Family Office",
+    photo: pickPhoto(0),
+    location: "Múnich, Alemania",
+    interestZone: "Lisboa — Chiado",
+    ritScore: 89, relevance: 86, intention: 91, tier: 88,
+    tierLabel: "High", assetVerified: true,
+    netWorthRange: "$60M – $150M USD",
+    sector: "Family Office",
+    aiSummary: "Gestiona patrimonio familiar de tercera generación. Foco en activos inmobiliarios en capitales europeas del sur como cobertura contra volatilidad de mercados.",
+  },
+  {
+    id: "7",
+    name: "Luciana Ferreira dos Santos",
+    title: "CIO",
+    company: "Ferreira Wealth Management",
+    photo: pickPhoto(1),
+    location: "São Paulo, Brasil",
+    interestZone: "Madrid — Chamartín",
+    ritScore: 85, relevance: 83, intention: 87, tier: 86,
+    tierLabel: "High", assetVerified: true,
+    netWorthRange: "$25M – $70M USD",
+    sector: "Family Office",
+    aiSummary: "Directora de inversiones de family office brasileño con USD 200M bajo gestión. Expandiendo posiciones inmobiliarias en Europa como diversificación geográfica.",
+  },
+
+  // ── FINANCIAL SERVICES ──
   {
     id: "3",
     name: "Andrés Garza Laguera",
     title: "VP de Inversiones",
     company: "Grupo Industrial Norteño",
-    photo: lead3,
+    photo: pickPhoto(2),
     location: "Monterrey, MX",
     interestZone: "Madrid — Chamberí",
-    ritScore: 87,
-    relevance: 85,
-    intention: 88,
-    tier: 89,
-    tierLabel: "High",
-    assetVerified: true,
+    ritScore: 87, relevance: 85, intention: 88, tier: 89,
+    tierLabel: "High", assetVerified: true,
     netWorthRange: "$20M – $45M USD",
-    aiSummary: "Ejecutivo de segunda generación en conglomerado industrial mexicano. Encargado de la diversificación internacional del portafolio familiar. Interesado en pisos de lujo en zonas consolidadas de Madrid como inversión a largo plazo y posible residencia para estudios de sus hijos.",
+    sector: "Financial Services",
+    aiSummary: "Ejecutivo de segunda generación en conglomerado industrial mexicano. Interesado en pisos de lujo en zonas consolidadas de Madrid como inversión a largo plazo.",
   },
   {
     id: "4",
     name: "Elena Castellani-Böhm",
     title: "Chairwoman",
     company: "Castellani Wealth Advisory",
-    photo: lead4,
+    photo: pickPhoto(3),
     location: "Zúrich, Suiza",
     interestZone: "Barcelona — Eixample",
-    ritScore: 82,
-    relevance: 80,
-    intention: 78,
-    tier: 88,
-    tierLabel: "High",
-    assetVerified: true,
+    ritScore: 82, relevance: 80, intention: 78, tier: 88,
+    tierLabel: "High", assetVerified: true,
     netWorthRange: "$40M – $100M USD",
-    aiSummary: "Asesora patrimonial suiza con extensa red de clientes HNW europeos. Gestiona un fondo de inversión inmobiliaria enfocado en capitales europeas del sur. Explora oportunidades en edificios art-déco del Eixample barcelonés para reconversión en apartamentos boutique.",
+    sector: "Financial Services",
+    aiSummary: "Asesora patrimonial suiza con extensa red de clientes HNW europeos. Explora oportunidades en edificios art-déco del Eixample barcelonés.",
   },
+  {
+    id: "8",
+    name: "James O'Sullivan",
+    title: "Head of Real Assets",
+    company: "Meridian Capital Group",
+    photo: pickPhoto(2),
+    location: "Londres, UK",
+    interestZone: "Málaga — Centro Histórico",
+    ritScore: 84, relevance: 82, intention: 85, tier: 84,
+    tierLabel: "High", assetVerified: true,
+    netWorthRange: "$15M – $40M USD",
+    sector: "Financial Services",
+    aiSummary: "Responsable de activos reales en fondo de inversión londinense. Busca diversificar hacia propiedades residenciales de alto standing en la Costa del Sol.",
+  },
+  {
+    id: "9",
+    name: "Yuki Tanaka",
+    title: "Senior Portfolio Manager",
+    company: "Nomura Private Wealth",
+    photo: pickPhoto(3),
+    location: "Tokio, Japón",
+    interestZone: "Barcelona — Diagonal Mar",
+    ritScore: 79, relevance: 76, intention: 81, tier: 80,
+    tierLabel: "High", assetVerified: false,
+    netWorthRange: "$20M – $50M USD",
+    sector: "Financial Services",
+    aiSummary: "Gestor de cartera senior en división de patrimonio privado. Explora propiedades frente al mar en Barcelona para clientes japoneses HNW.",
+  },
+
+  // ── RETAIL / LUXURY ──
+  {
+    id: "10",
+    name: "Isabelle Moreau-Dupont",
+    title: "CEO",
+    company: "Maison Luxe Group",
+    photo: pickPhoto(1),
+    location: "París, Francia",
+    interestZone: "Madrid — Calle Serrano",
+    ritScore: 93, relevance: 95, intention: 90, tier: 94,
+    tierLabel: "Ultra High", assetVerified: true,
+    netWorthRange: "$80M – $200M USD",
+    sector: "Retail & Luxury",
+    aiSummary: "CEO de conglomerado de lujo francés con 12 marcas premium. Busca flagship stores y residencias corporativas en Madrid para expansión europea.",
+  },
+  {
+    id: "11",
+    name: "Marco Bianchi",
+    title: "Founder & Chairman",
+    company: "Bianchi Retail Holdings",
+    photo: pickPhoto(0),
+    location: "Milán, Italia",
+    interestZone: "Barcelona — Passeig de Gràcia",
+    ritScore: 88, relevance: 90, intention: 85, tier: 89,
+    tierLabel: "High", assetVerified: true,
+    netWorthRange: "$35M – $90M USD",
+    sector: "Retail & Luxury",
+    aiSummary: "Fundador de grupo de retail de moda con presencia en 8 países europeos. Interesado en locales comerciales premium en el eje de lujo de Barcelona.",
+  },
+  {
+    id: "12",
+    name: "Priya Sharma",
+    title: "Managing Partner",
+    company: "Lotus Luxury Ventures",
+    photo: pickPhoto(3),
+    location: "Mumbai, India",
+    interestZone: "Marbella — Puerto Banús",
+    ritScore: 81, relevance: 79, intention: 83, tier: 82,
+    tierLabel: "High", assetVerified: false,
+    netWorthRange: "$18M – $45M USD",
+    sector: "Retail & Luxury",
+    aiSummary: "Socia de fondo especializado en marcas de lujo y hospitality. Evalúa adquisición de boutique hotels y locales premium en Marbella.",
+  },
+
+  // ── REAL ESTATE ──
   {
     id: "5",
     name: "Khalid Al-Rashidi",
     title: "Director of Acquisitions",
     company: "Al-Rashidi Investment Group",
-    photo: lead5,
+    photo: pickPhoto(4),
     location: "Dubai, EAU",
     interestZone: "Madrid — Paseo de la Castellana",
-    ritScore: 78,
-    relevance: 75,
-    intention: 80,
-    tier: 79,
-    tierLabel: "High",
-    assetVerified: false,
+    ritScore: 78, relevance: 75, intention: 80, tier: 79,
+    tierLabel: "High", assetVerified: false,
     netWorthRange: "$15M – $35M USD",
-    aiSummary: "Director de adquisiciones para grupo inversor con base en Dubai. El grupo ha comenzado a explorar mercados europeos como alternativa de diversificación. Interés preliminar en oficinas premium y espacios comerciales sobre Paseo de la Castellana. Fase temprana de due diligence.",
+    sector: "Real Estate",
+    aiSummary: "Director de adquisiciones para grupo inversor con base en Dubai. Interés preliminar en oficinas premium sobre Paseo de la Castellana.",
+  },
+  {
+    id: "13",
+    name: "Viktor Petrov",
+    title: "CEO",
+    company: "Petrov Development Corp",
+    photo: pickPhoto(2),
+    location: "Estambul, Turquía",
+    interestZone: "Valencia — Ciutat Vella",
+    ritScore: 76, relevance: 74, intention: 78, tier: 77,
+    tierLabel: "Medium", assetVerified: false,
+    netWorthRange: "$10M – $30M USD",
+    sector: "Real Estate",
+    aiSummary: "Promotor inmobiliario turco con 15 años de experiencia. Explorando mercado residencial de Valencia como nueva frontera de inversión.",
+  },
+
+  // ── TECHNOLOGY ──
+  {
+    id: "14",
+    name: "Chen Wei",
+    title: "Co-Founder & CTO",
+    company: "SkyBridge Tech",
+    photo: pickPhoto(0),
+    location: "Singapur",
+    interestZone: "Barcelona — 22@",
+    ritScore: 83, relevance: 81, intention: 84, tier: 85,
+    tierLabel: "High", assetVerified: true,
+    netWorthRange: "$25M – $60M USD",
+    sector: "Technology",
+    aiSummary: "Co-fundador de startup unicornio en fintech. Post-exit, busca propiedades de uso mixto en el distrito tecnológico 22@ de Barcelona.",
+  },
+  {
+    id: "15",
+    name: "Sarah Mitchell",
+    title: "GP / Managing Partner",
+    company: "Apex Ventures",
+    photo: pickPhoto(1),
+    location: "San Francisco, USA",
+    interestZone: "Madrid — Retiro",
+    ritScore: 80, relevance: 78, intention: 82, tier: 81,
+    tierLabel: "High", assetVerified: true,
+    netWorthRange: "$30M – $75M USD",
+    sector: "Technology",
+    aiSummary: "General Partner de fondo VC de Silicon Valley. Busca pied-à-terre en Madrid tras establecer oficina europea. Perfil tech-forward con interés en proptech.",
+  },
+
+  // ── ENERGY & COMMODITIES ──
+  {
+    id: "16",
+    name: "Omar Al-Faisal",
+    title: "Deputy Chairman",
+    company: "Al-Faisal Energy Group",
+    photo: pickPhoto(4),
+    location: "Riad, Arabia Saudita",
+    interestZone: "Marbella — La Zagaleta",
+    ritScore: 94, relevance: 92, intention: 93, tier: 96,
+    tierLabel: "Ultra High", assetVerified: true,
+    netWorthRange: "$100M – $300M USD",
+    sector: "Energy & Commodities",
+    aiSummary: "Vice-presidente de grupo energético saudí. Busca propiedades ultra-premium en La Zagaleta como residencia vacacional familiar. Presupuesto sin restricciones.",
+  },
+  {
+    id: "17",
+    name: "Natalia Volkov",
+    title: "Director of Investments",
+    company: "Volkov Resources",
+    photo: pickPhoto(3),
+    location: "Kazajistán",
+    interestZone: "Madrid — Salamanca",
+    ritScore: 77, relevance: 73, intention: 79, tier: 78,
+    tierLabel: "Medium", assetVerified: false,
+    netWorthRange: "$12M – $28M USD",
+    sector: "Energy & Commodities",
+    aiSummary: "Directora de inversiones de grupo de recursos naturales. Primera incursión en real estate europeo, fase de exploración de mercado.",
+  },
+
+  // ── HOSPITALITY ──
+  {
+    id: "18",
+    name: "Alejandro Vega",
+    title: "Founder",
+    company: "Vega Hospitality Collection",
+    photo: pickPhoto(2),
+    location: "Bogotá, Colombia",
+    interestZone: "Ibiza — Marina Botafoch",
+    ritScore: 86, relevance: 84, intention: 88, tier: 87,
+    tierLabel: "High", assetVerified: true,
+    netWorthRange: "$20M – $55M USD",
+    sector: "Hospitality",
+    aiSummary: "Fundador de cadena boutique de hoteles en Latinoamérica. Expandiendo a Ibiza con concepto de hotel-residencia de lujo frente al puerto.",
+  },
+  {
+    id: "19",
+    name: "Aisha Bello",
+    title: "CEO",
+    company: "Savanna Hotels International",
+    photo: pickPhoto(1),
+    location: "Lagos, Nigeria",
+    interestZone: "Marbella — Nueva Andalucía",
+    ritScore: 74, relevance: 71, intention: 76, tier: 75,
+    tierLabel: "Medium", assetVerified: false,
+    netWorthRange: "$8M – $22M USD",
+    sector: "Hospitality",
+    aiSummary: "CEO de grupo hotelero nigeriano en fase de internacionalización. Evalúa Marbella como destino para primer proyecto europeo.",
+  },
+
+  // ── PHARMA / HEALTHCARE ──
+  {
+    id: "20",
+    name: "Dr. Hans Müller",
+    title: "Chairman",
+    company: "Müller Pharma AG",
+    photo: pickPhoto(0),
+    location: "Basilea, Suiza",
+    interestZone: "Barcelona — Sarrià-Sant Gervasi",
+    ritScore: 90, relevance: 89, intention: 90, tier: 91,
+    tierLabel: "Ultra High", assetVerified: true,
+    netWorthRange: "$70M – $180M USD",
+    sector: "Pharma & Healthcare",
+    aiSummary: "Presidente de farmacéutica suiza cotizada. Coleccionista de propiedades históricas. Busca mansión modernista en zona alta de Barcelona.",
   },
 ];
 
-// Simulated search — matches by name, company, location, interestZone, title
+// Search by multiple criteria
 export function searchLeads(query: string): Lead[] {
   if (!query.trim()) return [];
   const q = query.toLowerCase();
@@ -124,8 +337,27 @@ export function searchLeads(query: string): Lead[] {
       l.interestZone.toLowerCase().includes(q) ||
       l.title.toLowerCase().includes(q) ||
       l.tierLabel.toLowerCase().includes(q) ||
-      l.netWorthRange.toLowerCase().includes(q)
+      l.netWorthRange.toLowerCase().includes(q) ||
+      l.sector.toLowerCase().includes(q)
   );
+}
+
+// Advanced filter for agent
+export function filterLeads(filters: {
+  sector?: string;
+  minScore?: number;
+  location?: string;
+  tierLabel?: string;
+  interestZone?: string;
+}): Lead[] {
+  return searchDatabase.filter((l) => {
+    if (filters.sector && !l.sector.toLowerCase().includes(filters.sector.toLowerCase())) return false;
+    if (filters.minScore && l.ritScore < filters.minScore) return false;
+    if (filters.location && !l.location.toLowerCase().includes(filters.location.toLowerCase())) return false;
+    if (filters.tierLabel && l.tierLabel !== filters.tierLabel) return false;
+    if (filters.interestZone && !l.interestZone.toLowerCase().includes(filters.interestZone.toLowerCase())) return false;
+    return true;
+  });
 }
 
 // localStorage helpers
