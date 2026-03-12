@@ -364,6 +364,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$20M – $55M USD",
     sector: "Hospitality",
     aiSummary: "Fundador de cadena boutique de hoteles en Latinoamérica. Expandiendo a Ibiza con concepto de hotel-residencia de lujo frente al puerto.",
+    interests: ["Hospitality de lujo", "Música electrónica & eventos", "Gastronomía de autor"],
+    wealthSignals: ["5 hoteles boutique en Colombia y México", "Apartamento en Coconut Grove Miami", "Inversor en restaurantes Michelin"],
+    education: "Administración de Empresas, Universidad de los Andes; Hospitality Mgmt, Cornell",
+    recentNews: ["Vega HC firmó LOI para hotel en Ibiza Marina Botafoch (Feb 2026)", "Nombrado en lista '40 under 40' de Hospitality Design"],
   },
   {
     id: "19",
