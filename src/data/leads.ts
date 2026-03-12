@@ -64,6 +64,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$30M – $80M USD",
     sector: "Family Office",
     aiSummary: "Directora de un family office con base en Miami especializado en real estate de lujo. Ha cerrado 3 operaciones en la Costa del Sol en los últimos 18 meses.",
+    interests: ["Luxury waterfront properties", "Yachting", "Filantropía educativa"],
+    wealthSignals: ["Penthouse en Brickell Key ($12M)", "Yacht 40m en Miami Marina", "Board member MoMA"],
+    education: "BA Economics, Yale University; MBA, Wharton School",
+    recentNews: ["Adquirió villa en Marbella por €8.5M (Mar 2026)", "Panel speaker en UBS Global Wealth Forum"],
   },
   {
     id: "6",
