@@ -156,6 +156,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$15M – $40M USD",
     sector: "Financial Services",
     aiSummary: "Responsable de activos reales en fondo de inversión londinense. Busca diversificar hacia propiedades residenciales de alto standing en la Costa del Sol.",
+    interests: ["Residencial Costa del Sol", "Golf profesional", "Vela de competición"],
+    wealthSignals: ["Flat en Mayfair valorado en £5M", "Membresía Wentworth Club", "Velero Swan 65"],
+    education: "MSc Real Estate, University of Cambridge",
+    recentNews: ["Meridian CG levantó fondo de £350M para real assets (Ene 2026)", "Jurado en MIPIM Awards 2025"],
   },
   {
     id: "9",
