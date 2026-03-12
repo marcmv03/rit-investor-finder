@@ -382,6 +382,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$8M – $22M USD",
     sector: "Hospitality",
     aiSummary: "CEO de grupo hotelero nigeriano en fase de internacionalización. Evalúa Marbella como destino para primer proyecto europeo.",
+    interests: ["Resorts de playa", "Moda africana contemporánea", "Filantropía educativa"],
+    wealthSignals: ["3 resorts en Lagos y Abuja", "Propiedad en Dubai Marina", "Membresía One&Only Resorts"],
+    education: "BSc Business, University of Lagos; MBA, Said Business School Oxford",
+    recentNews: ["Savanna Hotels anunció plan de internacionalización (Dic 2025)", "Entrevista en CNN Africa sobre turismo de lujo"],
   },
 
   // ── PHARMA / HEALTHCARE ──
