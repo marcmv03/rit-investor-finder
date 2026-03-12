@@ -118,12 +118,12 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
           if (broad.length > 0) {
             await addAgentMessage(`Criterios ampliados: **${broad.length} inversores** relevantes.`);
             setSearchComplete(true);
-            onResultsFound(broad);
+            onResultsFound(broad, { sector: newState.sector, minScore: newState.minScore });
           } else {
             const { searchDatabase } = await import("@/data/leads");
             await addAgentMessage("Mostrando toda la base de datos.");
             setSearchComplete(true);
-            onResultsFound(searchDatabase);
+            onResultsFound(searchDatabase, {});
           }
         }
       }, 1000);
