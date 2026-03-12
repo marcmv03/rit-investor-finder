@@ -46,6 +46,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$50M – $120M USD",
     sector: "Family Office",
     aiSummary: "Inversor serial con historial de adquisiciones de propiedades prime en Europa. Actualmente diversificando su portafolio inmobiliario fuera de Latam.",
+    interests: ["Real estate prime europeo", "Arte contemporáneo latinoamericano", "Vinos de inversión"],
+    wealthSignals: ["Jet privado Gulfstream G650", "Villa en Saint-Tropez", "Colección de arte valuada en $8M"],
+    education: "MBA, Stanford Graduate School of Business",
+    recentNews: ["Cerró venta de subsidiaria por $35M (Ene 2026)", "Keynote en MIPIM Cannes 2025"],
   },
   {
     id: "2",
