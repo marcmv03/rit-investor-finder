@@ -237,7 +237,7 @@ const DashboardView = () => {
                     fillOpacity={0.15}
                     strokeWidth={2}
                   />
-                  <Tooltip content={<CustomTooltip />} />
+                   <RechartsTooltip content={<CustomTooltip />} />
                 </RadarChart>
               </ResponsiveContainer>
             </div>
