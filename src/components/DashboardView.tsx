@@ -10,7 +10,7 @@ import {
   Bar,
   XAxis,
   YAxis,
-  Tooltip,
+  Tooltip as RechartsTooltip,
   RadarChart,
   PolarGrid,
   PolarAngleAxis,
