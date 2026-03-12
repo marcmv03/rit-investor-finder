@@ -13,6 +13,10 @@ import {
   Loader2,
   ChevronDown,
   ChevronUp,
+  Crown,
+  GraduationCap,
+  Newspaper,
+  Heart,
 } from "lucide-react";
 import { toast } from "sonner";
 
