@@ -326,6 +326,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$100M – $300M USD",
     sector: "Energy & Commodities",
     aiSummary: "Vice-presidente de grupo energético saudí. Busca propiedades ultra-premium en La Zagaleta como residencia vacacional familiar. Presupuesto sin restricciones.",
+    interests: ["Residencias ultra-premium", "Halconería", "Carreras de camellos"],
+    wealthSignals: ["Palacio privado en Riad", "Fleet de 4 jets privados", "Inversión en NEOM por $200M"],
+    education: "BSc Petroleum Engineering, King Fahd University; MBA, INSEAD",
+    recentNews: ["Al-Faisal Energy expandió operaciones a 3 nuevos países (2025)", "Adquirió propiedad en Knightsbridge por £25M"],
   },
   {
     id: "17",
