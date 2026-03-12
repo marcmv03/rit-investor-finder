@@ -82,6 +82,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$60M – $150M USD",
     sector: "Family Office",
     aiSummary: "Gestiona patrimonio familiar de tercera generación. Foco en activos inmobiliarios en capitales europeas del sur como cobertura contra volatilidad de mercados.",
+    interests: ["Inmuebles históricos europeos", "Música clásica (patronato)", "Relojes de inversión"],
+    wealthSignals: ["Château en Provenza", "Colección de relojes Patek Philippe", "Participación en fondo PE de €500M"],
+    education: "MSc Finance, London School of Economics",
+    recentNews: ["Adquirió edificio en Lisboa por €12M (Nov 2025)", "Nombrado patrono de la Filarmónica de Múnich"],
   },
   {
     id: "7",
