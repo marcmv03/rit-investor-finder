@@ -250,6 +250,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$15M – $35M USD",
     sector: "Real Estate",
     aiSummary: "Director de adquisiciones para grupo inversor con base en Dubai. Interés preliminar en oficinas premium sobre Paseo de la Castellana.",
+    interests: ["Oficinas prime europeas", "Caballos árabes de competición", "Filantropía islámica"],
+    wealthSignals: ["Villa en Palm Jumeirah", "Establo de caballos en Al Ain", "Inversión en torre de oficinas en DIFC"],
+    education: "BSc Civil Engineering, American University of Sharjah; MSc, MIT",
+    recentNews: ["Al-Rashidi IG anunció expansión a mercado europeo (Ene 2026)", "Sponsor del Dubai World Cup"],
   },
   {
     id: "13",
