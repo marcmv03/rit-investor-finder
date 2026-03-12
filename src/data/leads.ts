@@ -306,6 +306,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$30M – $75M USD",
     sector: "Technology",
     aiSummary: "General Partner de fondo VC de Silicon Valley. Busca pied-à-terre en Madrid tras establecer oficina europea. Perfil tech-forward con interés en proptech.",
+    interests: ["Proptech & contech", "Viñedos Napa Valley", "Trail running"],
+    wealthSignals: ["Casa en Pacific Heights SF ($8M)", "Viñedo en Sonoma County", "LP en a16z crypto fund"],
+    education: "BS Engineering, UC Berkeley; MBA, Harvard Business School",
+    recentNews: ["Apex Ventures abrió oficina en Madrid (Ene 2026)", "Lideró ronda Serie B de €20M en proptech española"],
   },
 
   // ── ENERGY & COMMODITIES ──
