@@ -10,7 +10,7 @@ import {
   Bar,
   XAxis,
   YAxis,
-  Tooltip,
+  Tooltip as RechartsTooltip,
   RadarChart,
   PolarGrid,
   PolarAngleAxis,
@@ -161,7 +161,7 @@ const DashboardView = () => {
                         <Cell key={idx} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip content={<CustomTooltip />} />
+                    <RechartsTooltip content={<CustomTooltip />} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -199,7 +199,7 @@ const DashboardView = () => {
                     tickLine={false}
                   />
                   <YAxis hide />
-                  <Tooltip content={<CustomTooltip />} />
+                   <RechartsTooltip content={<CustomTooltip />} />
                   <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                     {tierData.map((entry, idx) => (
                       <Cell
@@ -237,7 +237,7 @@ const DashboardView = () => {
                     fillOpacity={0.15}
                     strokeWidth={2}
                   />
-                  <Tooltip content={<CustomTooltip />} />
+                   <RechartsTooltip content={<CustomTooltip />} />
                 </RadarChart>
               </ResponsiveContainer>
             </div>
@@ -269,7 +269,7 @@ const DashboardView = () => {
                     tickLine={false}
                   />
                   <YAxis hide />
-                  <Tooltip content={<CustomTooltip />} />
+                  <RechartsTooltip content={<CustomTooltip />} />
                   <Area
                     type="monotone"
                     dataKey="leads"
