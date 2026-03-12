@@ -230,6 +230,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$18M – $45M USD",
     sector: "Retail & Luxury",
     aiSummary: "Socia de fondo especializado en marcas de lujo y hospitality. Evalúa adquisición de boutique hotels y locales premium en Marbella.",
+    interests: ["Boutique hotels de lujo", "Joyería de autor", "Yoga y bienestar premium"],
+    wealthSignals: ["Penthouse en Juhu Beach Mumbai", "Inversiones en 3 resorts boutique en Goa", "Membresía Soho House global"],
+    education: "BA, St. Xavier's College Mumbai; MBA, London Business School",
+    recentNews: ["Lotus LV cerró inversión en resort en Mykonos (Dic 2025)", "Ponente en Luxury Hospitality Summit Dubai"],
   },
 
   // ── REAL ESTATE ──
