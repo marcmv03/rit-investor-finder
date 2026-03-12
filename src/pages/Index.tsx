@@ -1,10 +1,11 @@
 import { useState, useCallback } from "react";
-import { Search, Crown, Sparkles, LayoutGrid, Table as TableIcon, Trash2 } from "lucide-react";
+import { Search, Crown, LayoutGrid, Table as TableIcon, Trash2 } from "lucide-react";
 import { getSavedLeads, removeSavedLead, type Lead } from "@/data/leads";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import LeadCard from "@/components/LeadCard";
 import LeadDetail from "@/components/LeadDetail";
 import ScoreTable from "@/components/ScoreTable";
+import ProspectTable from "@/components/ProspectTable";
 import AgentChat from "@/components/AgentChat";
 import { toast } from "sonner";
 
@@ -39,7 +40,7 @@ const Index = () => {
         <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Crown className="h-5 w-5 text-gold" />
-            <span className="font-display text-base font-semibold gold-text tracking-wide">AUREUM</span>
+            <span className="font-display text-base font-semibold gold-text tracking-[0.15em]">AUREUM</span>
           </div>
         </div>
       </header>
@@ -56,7 +57,7 @@ const Index = () => {
               <Crown className="h-3.5 w-3.5 mr-1.5" />
               CRM Pipeline
               {crmLeads.length > 0 && (
-                <span className="ml-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-gold/20 text-[10px] font-semibold text-gold">
+                <span className="ml-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[hsl(var(--gold)/0.2)] text-[10px] font-semibold text-gold">
                   {crmLeads.length}
                 </span>
               )}
@@ -67,13 +68,17 @@ const Index = () => {
           <TabsContent value="search" className="mt-0">
             <div className="py-12 md:py-20">
               {!agentResults && (
-                <div className="text-center mb-12 animate-fade-in">
-                  <p className="text-[10px] uppercase tracking-[0.3em] text-gold/70 mb-4 font-medium">Prospección inteligente</p>
-                  <h1 className="font-display text-4xl md:text-6xl font-bold text-foreground mb-4 leading-[1.1]">
-                    Encuentra inversores<br /><span className="gold-text">de alto patrimonio</span>
+                <div className="text-center mb-14 animate-fade-in">
+                  <p className="text-[10px] uppercase tracking-[0.35em] text-gold/60 mb-5 font-medium">
+                    Detección inteligente de inversores
+                  </p>
+                  <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-5 leading-[1.1]">
+                    Encuentra perfiles<br />
+                    <span className="gold-text">de alto patrimonio</span>
                   </h1>
-                  <p className="text-muted-foreground text-sm max-w-md mx-auto leading-relaxed">
-                    Escribe lo que buscas y nuestro agente refinará tu búsqueda automáticamente.
+                  <p className="text-muted-foreground text-sm max-w-lg mx-auto leading-relaxed">
+                    Nuestro agente te guiará para localizar inversores HNWI,
+                    enriquecer sus perfiles y guardarlos en tu pipeline.
                   </p>
                 </div>
               )}
@@ -83,20 +88,10 @@ const Index = () => {
                 onReset={handleAgentReset}
               />
 
-              {/* Results Table */}
+              {/* Results — Phase-based ProspectTable */}
               {agentResults && agentResults.length > 0 && (
-                <div className="mt-8 animate-fade-in">
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      <h2 className="font-display text-xl font-bold text-foreground">
-                        Resultados <span className="gold-text">({agentResults.length})</span>
-                      </h2>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        Perfiles enriquecidos con scoring RIT y justificación IA
-                      </p>
-                    </div>
-                  </div>
-                  <ScoreTable leads={agentResults} onSaved={refreshCrm} />
+                <div className="mt-10 animate-fade-in">
+                  <ProspectTable leads={agentResults} onSaved={refreshCrm} />
                 </div>
               )}
             </div>
@@ -111,7 +106,7 @@ const Index = () => {
                     Pipeline <span className="gold-text">CRM</span>
                   </h2>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Tus leads enriquecidos · scoring RIT y justificación
+                    Leads enriquecidos con scoring RIT y justificación IA
                   </p>
                 </div>
                 {crmLeads.length > 0 && (
@@ -135,7 +130,7 @@ const Index = () => {
               {crmLeads.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-24 text-center">
                   <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center mb-4">
-                    <Crown className="h-7 w-7 text-gold-dim" />
+                    <Crown className="h-7 w-7 text-[hsl(var(--gold-dim))]" />
                   </div>
                   <p className="text-foreground font-display text-lg mb-2">Sin leads en el pipeline</p>
                   <p className="text-muted-foreground text-sm max-w-sm">
