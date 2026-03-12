@@ -65,14 +65,15 @@ const Index = () => {
 
           {/* ── SEARCH / AGENT TAB ── */}
           <TabsContent value="search" className="mt-0">
-            <div className="py-8">
+            <div className="py-10 md:py-16">
               {!agentResults && (
-                <div className="text-center mb-8 animate-fade-in">
-                  <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-2">
-                    Prospección <span className="gold-text">Inteligente</span>
+                <div className="text-center mb-10 animate-fade-in">
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-gold mb-3 font-medium">Prospección HNWI</p>
+                  <h1 className="font-display text-3xl md:text-5xl font-bold text-foreground mb-3 leading-tight">
+                    Encuentra inversores<br /><span className="gold-text">de alto patrimonio</span>
                   </h1>
-                  <p className="text-muted-foreground text-sm max-w-md mx-auto">
-                    El agente te guiará para encontrar los inversores HNWI más relevantes para tu búsqueda.
+                  <p className="text-muted-foreground text-sm max-w-lg mx-auto leading-relaxed">
+                    Nuestro agente de IA te guiará para identificar los perfiles más relevantes con scoring y enriquecimiento automático.
                   </p>
                 </div>
               )}
