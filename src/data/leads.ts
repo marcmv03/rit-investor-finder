@@ -120,6 +120,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$20M – $45M USD",
     sector: "Financial Services",
     aiSummary: "Ejecutivo de segunda generación en conglomerado industrial mexicano. Interesado en pisos de lujo en zonas consolidadas de Madrid como inversión a largo plazo.",
+    interests: ["Pisos de lujo Madrid", "Polo ecuestre", "Aviación privada"],
+    wealthSignals: ["Rancho de 500ha en Nuevo León", "Jet Citation Longitude", "Cuenta en UBS Zúrich"],
+    education: "BBA, Tecnológico de Monterrey; MBA, IE Business School Madrid",
+    recentNews: ["Grupo INorteño reportó EBITDA récord de $120M (2025)", "Inauguró fundación educativa en Monterrey"],
   },
   {
     id: "4",
