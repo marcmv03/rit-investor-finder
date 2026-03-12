@@ -194,6 +194,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$80M – $200M USD",
     sector: "Retail & Luxury",
     aiSummary: "CEO de conglomerado de lujo francés con 12 marcas premium. Busca flagship stores y residencias corporativas en Madrid para expansión europea.",
+    interests: ["Flagship stores europeas", "Haute couture", "Coleccionismo de fotografía"],
+    wealthSignals: ["Hôtel particulier en Paris 16e", "Colección Helmut Newton", "Jet Dassault Falcon 8X"],
+    education: "HEC Paris; Programme de Luxe, École Polytechnique",
+    recentNews: ["Maison Luxe Group adquirió marca italiana por €120M (Feb 2026)", "Portada de Madame Figaro"],
   },
   {
     id: "11",
