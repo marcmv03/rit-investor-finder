@@ -288,6 +288,10 @@ export const searchDatabase: Lead[] = [
     netWorthRange: "$25M – $60M USD",
     sector: "Technology",
     aiSummary: "Co-fundador de startup unicornio en fintech. Post-exit, busca propiedades de uso mixto en el distrito tecnológico 22@ de Barcelona.",
+    interests: ["Proptech & smart buildings", "IA generativa", "Buceo técnico"],
+    wealthSignals: ["Exit de $180M de SkyBridge (2024)", "Bungalow en Sentosa Cove", "LP en Sequoia Fund VII"],
+    education: "BSc Computer Science, NUS Singapore; MSc, Stanford University",
+    recentNews: ["Vendió participación restante en SkyBridge por $45M (Oct 2025)", "Angel investor en 3 startups proptech europeas"],
   },
   {
     id: "15",
