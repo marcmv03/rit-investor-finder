@@ -43,7 +43,7 @@ const locationMap: Record<string, string> = {
 };
 
 interface AgentChatProps {
-  onResultsFound: (leads: Lead[]) => void;
+  onResultsFound: (leads: Lead[], filters?: Record<string, any>) => void;
   onReset?: () => void;
 }
 
@@ -112,18 +112,18 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         if (results.length > 0) {
           await addAgentMessage(`**${results.length} inversores** encontrados.`);
           setSearchComplete(true);
-          onResultsFound(results);
+          onResultsFound(results, { sector: newState.sector, location: newState.location, tierLabel: newState.tierLabel, minScore: newState.minScore });
         } else {
           const broad = filterLeads({ sector: newState.sector, minScore: newState.minScore ? newState.minScore - 10 : undefined });
           if (broad.length > 0) {
             await addAgentMessage(`Criterios ampliados: **${broad.length} inversores** relevantes.`);
             setSearchComplete(true);
-            onResultsFound(broad);
+            onResultsFound(broad, { sector: newState.sector, minScore: newState.minScore });
           } else {
             const { searchDatabase } = await import("@/data/leads");
             await addAgentMessage("Mostrando toda la base de datos.");
             setSearchComplete(true);
-            onResultsFound(searchDatabase);
+            onResultsFound(searchDatabase, {});
           }
         }
       }, 1000);
