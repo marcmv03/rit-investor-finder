@@ -265,7 +265,7 @@ const TableRow = ({ lead, index, status, isExpanded, scoring, enriched, isSaved,
       {/* Profile */}
       <td className="px-5 py-4">
         <div className="flex items-center gap-3">
-          <img src={lead.photo} alt={lead.name} className="h-10 w-10 rounded-full object-cover ring-1 ring-border" />
+          <InitialsAvatar name={lead.name} size="md" className="ring-1 ring-border" />
           <div className="min-w-0">
             <p className="font-display text-sm font-semibold text-foreground truncate">{lead.name}</p>
             <p className="text-[11px] text-muted-foreground truncate">{lead.title}</p>

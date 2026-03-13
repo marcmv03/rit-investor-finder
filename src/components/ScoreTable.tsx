@@ -46,7 +46,7 @@ const ScoreTable = ({ leads, onSaved }: ScoreTableProps) => {
               >
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2.5">
-                    <img src={lead.photo} alt={lead.name} className="h-8 w-8 rounded-full object-cover ring-1 ring-border" />
+                    <InitialsAvatar name={lead.name} size="sm" className="ring-1 ring-border" />
                     <div className="min-w-0">
                       <p className="font-medium text-foreground truncate text-xs">{lead.name}</p>
                       <p className="text-[10px] text-muted-foreground truncate">{lead.company}</p>
