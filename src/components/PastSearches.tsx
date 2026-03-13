@@ -63,7 +63,8 @@ const PastSearches = () => {
                 <div>
                   <p className="font-display text-sm font-semibold text-foreground">
                     {search.filters.sector || "Todos los sectores"}
-                    {search.filters.tierLabel && ` · ${search.filters.tierLabel}`}
+                    {(search.filters as any).tierLabel && ` · ${(search.filters as any).tierLabel}`}
+                    {search.filters.targetBudget && ` · ${search.filters.targetBudget}`}
                     {search.filters.location && ` · ${search.filters.location}`}
                   </p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
