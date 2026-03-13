@@ -1,6 +1,7 @@
 import { Clock, ShieldCheck } from "lucide-react";
 import type { Lead } from "@/data/leads";
 import RitRing from "./RitRing";
+import InitialsAvatar from "./InitialsAvatar";
 
 interface LeadCardProps {
   lead: Lead;
@@ -16,11 +17,7 @@ const LeadCard = ({ lead, onClick, index }: LeadCardProps) => {
       style={{ animationDelay: `${index * 100}ms` }}
     >
       <div className="flex items-start gap-4">
-        <img
-          src={lead.photo}
-          alt={lead.name}
-          className="h-14 w-14 rounded-full object-cover ring-2 ring-border group-hover:ring-gold-dim/50 transition-all"
-        />
+        <InitialsAvatar name={lead.name} size="lg" className="ring-2 ring-border group-hover:ring-gold-dim/50 transition-all" />
         <div className="flex-1 min-w-0">
           <h3 className="font-display text-base font-semibold text-foreground truncate">
             {lead.name}

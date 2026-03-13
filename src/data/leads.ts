@@ -1,15 +1,8 @@
-import lead1 from "@/assets/lead-1.jpg";
-import lead2 from "@/assets/lead-2.jpg";
-import lead3 from "@/assets/lead-3.jpg";
-import lead4 from "@/assets/lead-4.jpg";
-import lead5 from "@/assets/lead-5.jpg";
-
 export interface Lead {
   id: string;
   name: string;
   title: string;
   company: string;
-  photo: string;
   location: string;
   linkedinUrl: string;
   netWorthScore: number;
@@ -42,8 +35,6 @@ export interface Lead {
   interestZone: string;
 }
 
-const photos = [lead1, lead2, lead3, lead4, lead5];
-const pickPhoto = (i: number) => photos[i % photos.length];
 
 // Helper to create a lead from spreadsheet data
 function mkLead(
@@ -72,7 +63,7 @@ function mkLead(
     name,
     title,
     company,
-    photo: pickPhoto(id - 1),
+    
     location,
     linkedinUrl,
     netWorthScore,

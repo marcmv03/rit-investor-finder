@@ -3,6 +3,7 @@ import { Sparkles, Save, Check, Eye, Loader2, Crown, GraduationCap, Heart } from
 import type { Lead } from "@/data/leads";
 import { saveLead, isLeadSaved } from "@/data/leads";
 import RitRing from "./RitRing";
+import InitialsAvatar from "./InitialsAvatar";
 import { toast } from "sonner";
 
 interface SearchResultCardProps {
@@ -40,12 +41,8 @@ const SearchResultCard = ({ lead, index, onViewDetail, onSaved }: SearchResultCa
       style={{ animationDelay: `${index * 100}ms` }}
     >
       <div className="flex items-start gap-4">
-        {/* Photo */}
-        <img
-          src={lead.photo}
-          alt={lead.name}
-          className="h-14 w-14 rounded-full object-cover ring-2 ring-border shrink-0"
-        />
+        {/* Avatar */}
+        <InitialsAvatar name={lead.name} size="lg" className="ring-2 ring-border" />
 
         {/* Info */}
         <div className="flex-1 min-w-0">

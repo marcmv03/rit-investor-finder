@@ -1,6 +1,7 @@
 import { X, MapPin, Building2, ShieldCheck, Sparkles } from "lucide-react";
 import type { Lead } from "@/data/leads";
 import RitRing from "./RitRing";
+import InitialsAvatar from "./InitialsAvatar";
 
 interface LeadDetailProps {
   lead: Lead;
@@ -39,11 +40,7 @@ const LeadDetail = ({ lead, onClose }: LeadDetailProps) => {
 
         {/* Profile */}
         <div className="flex items-center gap-4 mb-6">
-          <img
-            src={lead.photo}
-            alt={lead.name}
-            className="h-20 w-20 rounded-full object-cover ring-2 ring-gold-dim/40"
-          />
+          <InitialsAvatar name={lead.name} size="xl" className="ring-2 ring-gold-dim/40" />
           <div>
             <h3 className="font-display text-xl font-semibold text-foreground">{lead.name}</h3>
             <p className="text-sm text-muted-foreground">{lead.title}</p>

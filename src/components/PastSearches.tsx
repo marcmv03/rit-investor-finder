@@ -3,6 +3,7 @@ import { Clock, Search, ChevronDown, ChevronUp, Zap, Eye, Trash2 } from "lucide-
 import type { Lead } from "@/data/leads";
 import { getSavedSearches, deleteSavedSearch, type SavedSearch } from "@/data/leads";
 import LeadDetail from "./LeadDetail";
+import InitialsAvatar from "./InitialsAvatar";
 
 const PastSearches = () => {
   const [searches, setSearches] = useState<SavedSearch[]>([]);
@@ -132,11 +133,7 @@ const PastSearches = () => {
                       >
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-3">
-                            <img
-                              src={lead.photo}
-                              alt={lead.name}
-                              className="h-8 w-8 rounded-full object-cover ring-1 ring-border"
-                            />
+                            <InitialsAvatar name={lead.name} size="sm" className="ring-1 ring-border" />
                             <div>
                               <p className="font-display text-xs font-semibold text-foreground">
                                 {lead.name}
