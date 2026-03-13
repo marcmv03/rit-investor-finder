@@ -1,15 +1,8 @@
-import lead1 from "@/assets/lead-1.jpg";
-import lead2 from "@/assets/lead-2.jpg";
-import lead3 from "@/assets/lead-3.jpg";
-import lead4 from "@/assets/lead-4.jpg";
-import lead5 from "@/assets/lead-5.jpg";
-
 export interface Lead {
   id: string;
   name: string;
   title: string;
   company: string;
-  photo: string;
   location: string;
   linkedinUrl: string;
   netWorthScore: number;
