@@ -41,7 +41,6 @@ const LeadDetail = ({ lead, onClose }: LeadDetailProps) => {
         {/* Profile */}
         <div className="flex items-center gap-4 mb-6">
           <InitialsAvatar name={lead.name} size="xl" className="ring-2 ring-gold-dim/40" />
-          />
           <div>
             <h3 className="font-display text-xl font-semibold text-foreground">{lead.name}</h3>
             <p className="text-sm text-muted-foreground">{lead.title}</p>
