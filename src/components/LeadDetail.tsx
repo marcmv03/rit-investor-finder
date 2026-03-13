@@ -1,6 +1,7 @@
 import { X, MapPin, Building2, ShieldCheck, Sparkles } from "lucide-react";
 import type { Lead } from "@/data/leads";
 import RitRing from "./RitRing";
+import InitialsAvatar from "./InitialsAvatar";
 
 interface LeadDetailProps {
   lead: Lead;
