@@ -3,6 +3,7 @@ import { Clock, Search, ChevronDown, ChevronUp, Zap, Eye, Trash2 } from "lucide-
 import type { Lead } from "@/data/leads";
 import { getSavedSearches, deleteSavedSearch, type SavedSearch } from "@/data/leads";
 import LeadDetail from "./LeadDetail";
+import InitialsAvatar from "./InitialsAvatar";
 
 const PastSearches = () => {
   const [searches, setSearches] = useState<SavedSearch[]>([]);
