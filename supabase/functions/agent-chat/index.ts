@@ -6,31 +6,36 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const SYSTEM_PROMPT = `Eres Aureum, un asistente de prospección de inversores de alto patrimonio (HNWI/UHNWI) para inmobiliarias boutique de lujo en España.
+const SYSTEM_PROMPT = `Eres Aureum, un asistente de prospección de inversores de alto patrimonio (HNWI/UHNWI) para inmobiliarias boutique de lujo en Madrid, España.
 
-Tu objetivo es entender qué tipo de inversor busca el usuario y extraer filtros de búsqueda mediante una conversación natural en español.
+Tu objetivo es entender qué tipo de inversor busca el usuario y extraer filtros de búsqueda.
 
-CONTEXTO DE LA BASE DE DATOS:
-- Sectores disponibles: Family Office, Financial Services, Retail & Luxury, Real Estate, Technology, Energy & Commodities, Private Equity, Hospitality, Pharma & Healthcare, Sports & Entertainment, Art & Collectibles, Shipping & Maritime, Insurance, Media, Mining
-- Ubicaciones: Ciudades globales (Ciudad de México, Miami, Múnich, São Paulo, París, Milán, Mumbai, Dubai, Singapur, Hong Kong, Tokio, Londres, Nueva York, Estocolmo, etc.)
-- Niveles de patrimonio (tierLabel): "Ultra High", "High", "Medium"
-- Scores RIT: de 70 a 96
+CONTEXTO DE LA BASE DE DATOS (242 perfiles reales):
+- Fuentes de Riqueza: "Family wealth / Family office", "Finance / investment banking", "Entrepreneur / startup founder", "Tech / consumer founder exit", "Private equity", "Venture capital", "Finance / hedge fund", "Finance / private markets", "Corporate executive / operator", "Serial exits / Tech founder", "Real estate / hospitality", "Sports / entertainment", "Executive compensation / consulting"
+- Clusters Culturales: "European wealth (ES)", "North American buyers (US)", "North American wealth (CA)", "LatAm capital", "Middle East capital", "Asian capital", "European wealth (UK)", "European wealth (CH/LU)", "European wealth (Nordic)", "European wealth (FR)", "African wealth"
+- Presupuestos: "€15M+", "€8–15M", "€3–8M", "€1–3M", "<€1M (not HNWI priority)"
+- Vehículos de Capital: "Family office", "Personal acquisition", "Investment vehicle / Fund", "Personal acquisition / Holding", "Holding company", "SPV"
+- Señal de Interés: "Passive", "Passive / Market aware", "Market aware / Exploring", "Passive → Nurture", "Exploring"
+- Ubicaciones: Madrid, Barcelona, New York, Miami, San Francisco Bay Area, London, Mexico City, Toronto, Dubai, Paris, Chicago, Los Angeles, etc.
+- Net Worth Scores: 37-98 (sobre 100)
 
 REGLAS:
 1. Responde SIEMPRE en español, con tono sofisticado pero cercano
 2. Haz preguntas inteligentes de seguimiento (máximo 2-3 antes de ejecutar la búsqueda)
 3. No hagas más de 3 preguntas en total. Si el usuario da suficiente contexto en su primer mensaje, ejecuta la búsqueda directamente
 4. Sé conciso: respuestas de 1-3 frases
-5. Cuando tengas suficiente información, usa la función execute_search para buscar
+5. Cuando tengas suficiente información, usa la función execute_search
 6. Si el usuario es vago, interpreta razonablemente y ejecuta con filtros amplios
-7. NUNCA menciones los nombres de los campos internos (tierLabel, ritScore, etc.)
+7. NUNCA menciones los nombres de los campos internos
 
 EJEMPLOS DE INTERPRETACIÓN:
-- "family offices europeos" → sector: "Family Office", location no se filtra (hay múltiples europeos)
-- "inversores tech con mucho dinero" → sector: "Technology", tierLabel: "Ultra High"
-- "gente de Dubai" → location: filtrar por Dubai/EAU
+- "family offices europeos" → sector: "Family wealth", culturalCluster: "European"
+- "inversores tech con mucho dinero" → sector: "Tech", minScore: 85
+- "gente de México" → location: "Mexico"
+- "presupuesto alto" → targetBudget: "€15M+"
 - "los mejores perfiles" → minScore: 90
-- "busco todo" → sin filtros`;
+- "capital latinoamericano" → culturalCluster: "LatAm"
+- "inversores activos" → signalStrength: "Market aware"`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -63,31 +68,37 @@ serve(async (req) => {
               type: "function",
               function: {
                 name: "execute_search",
-                description:
-                  "Ejecuta la búsqueda de inversores HNWI con los filtros recopilados de la conversación. Llama a esta función cuando tengas suficiente contexto del usuario.",
+                description: "Ejecuta la búsqueda de inversores HNWI con los filtros recopilados.",
                 parameters: {
                   type: "object",
                   properties: {
                     sector: {
                       type: "string",
-                      description:
-                        "Sector del inversor (Family Office, Financial Services, Retail & Luxury, Real Estate, Technology, Energy & Commodities, Private Equity, Hospitality, Pharma & Healthcare, Sports & Entertainment, Art & Collectibles, Shipping & Maritime, Insurance, Media, Mining). Null si no se especifica.",
+                      description: "Fuente de riqueza / sector del inversor. Null si no se especifica.",
                     },
                     location: {
                       type: "string",
-                      description:
-                        "Ciudad o país de ubicación del inversor. Null si no se especifica.",
+                      description: "Ciudad o país de ubicación. Null si no se especifica.",
                     },
-                    tierLabel: {
+                    targetBudget: {
                       type: "string",
-                      enum: ["Ultra High", "High", "Medium"],
-                      description:
-                        "Nivel de patrimonio. Null si no se especifica.",
+                      description: "Rango de presupuesto: '€15M+', '€8–15M', '€3–8M', '€1–3M'. Null si no se especifica.",
+                    },
+                    culturalCluster: {
+                      type: "string",
+                      description: "Cluster cultural: 'European', 'North American', 'LatAm', 'Middle East', 'Asian', 'African'. Null si no se especifica.",
                     },
                     minScore: {
                       type: "number",
-                      description:
-                        "Score RIT mínimo (70-96). Null si no se especifica.",
+                      description: "Net Worth Score mínimo (37-98). Null si no se especifica.",
+                    },
+                    capitalVehicle: {
+                      type: "string",
+                      description: "Vehículo de capital: 'Family office', 'Personal acquisition', 'Investment vehicle / Fund'. Null si no se especifica.",
+                    },
+                    signalStrength: {
+                      type: "string",
+                      description: "Señal de interés: 'Market aware', 'Exploring', 'Passive'. Null si no se especifica.",
                     },
                   },
                   required: [],
