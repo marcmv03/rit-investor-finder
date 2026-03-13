@@ -314,6 +314,45 @@ const TableRow = ({ lead, index, status, isExpanded, scoring, enriched, isSaved,
         </span>
       </td>
 
+      {/* Wealth Signals */}
+      <td className="px-4 py-4">
+        {enriched ? (
+          <div className="flex flex-wrap gap-1 max-w-[200px] animate-fade-in">
+            {enriched.wealthSignals.slice(0, 3).map((s, idx) => (
+              <span key={idx} className="inline-block rounded-full border border-[hsl(var(--gold)/0.2)] bg-[hsl(var(--gold)/0.05)] px-2 py-0.5 text-[9px] text-gold truncate max-w-[180px]">
+                {s}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span className="text-[10px] text-muted-foreground/30">—</span>
+        )}
+      </td>
+
+      {/* Education */}
+      <td className="px-4 py-4">
+        {enriched ? (
+          <p className="text-[11px] text-secondary-foreground max-w-[180px] truncate animate-fade-in">{enriched.education}</p>
+        ) : (
+          <span className="text-[10px] text-muted-foreground/30">—</span>
+        )}
+      </td>
+
+      {/* Interests */}
+      <td className="px-4 py-4">
+        {enriched ? (
+          <div className="flex flex-wrap gap-1 max-w-[180px] animate-fade-in">
+            {enriched.interests.slice(0, 3).map((interest, idx) => (
+              <span key={idx} className="inline-block rounded-full bg-secondary/60 border border-border/40 px-2 py-0.5 text-[9px] text-secondary-foreground truncate max-w-[160px]">
+                {interest}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span className="text-[10px] text-muted-foreground/30">—</span>
+        )}
+      </td>
+
       {/* LinkedIn */}
       <td className="px-4 py-4 text-center">
         <a
