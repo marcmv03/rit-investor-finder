@@ -46,20 +46,21 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         if (toolCall.function?.name === "execute_search") {
           const filters = JSON.parse(toolCall.function.arguments || "{}");
           
-          // Add a searching message
           setMessages((prev) => [
             ...prev,
             { role: "assistant", content: "Buscando perfiles en la base de datos…" },
           ]);
           setIsTyping(false);
 
-          // Execute the search
           setTimeout(() => {
             const results = filterLeads({
               sector: filters.sector || undefined,
               location: filters.location || undefined,
-              tierLabel: filters.tierLabel || undefined,
+              targetBudget: filters.targetBudget || undefined,
+              culturalCluster: filters.culturalCluster || undefined,
               minScore: filters.minScore || undefined,
+              capitalVehicle: filters.capitalVehicle || undefined,
+              signalStrength: filters.signalStrength || undefined,
             });
 
             if (results.length > 0) {
@@ -73,7 +74,7 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
               // Broaden search
               const broad = filterLeads({
                 sector: filters.sector || undefined,
-                minScore: filters.minScore ? filters.minScore - 10 : undefined,
+                minScore: filters.minScore ? Math.max(40, filters.minScore - 20) : undefined,
               });
               if (broad.length > 0) {
                 setMessages((prev) => [
@@ -96,7 +97,7 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         }
       }
 
-      // Regular text response (follow-up question)
+      // Regular text response
       if (msg.content) {
         setMessages((prev) => [
           ...prev,
@@ -131,7 +132,7 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
     await callAgent(newMessages);
   };
 
-  // ── Hero search box (not started) ──
+  // ── Hero search box ──
   if (!started) {
     return (
       <div className="w-full max-w-3xl mx-auto px-4">
@@ -159,10 +160,10 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         {/* Suggestions */}
         <div className="flex flex-wrap gap-2 mt-5 justify-center">
           {[
-            "Family Offices en Europa",
-            "UHNW inversores Real Estate",
-            "Private Equity con score alto",
-            "Tech investors post-exit",
+            "Family Offices europeos con €15M+",
+            "Capital latinoamericano para Madrid",
+            "Tech founders post-exit score alto",
+            "Inversores activos en Barcelona",
           ].map((s) => (
             <button
               key={s}
@@ -221,7 +222,6 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input */}
       {!searchComplete && !isTyping && (
         <div className="flex gap-2">
           <input
@@ -242,7 +242,6 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         </div>
       )}
 
-      {/* Reset */}
       {searchComplete && onReset && (
         <button onClick={onReset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-gold transition-colors mt-2">
           <RotateCcw className="h-3 w-3" /> Nueva búsqueda
