@@ -1,6 +1,7 @@
 import { Clock, ShieldCheck } from "lucide-react";
 import type { Lead } from "@/data/leads";
 import RitRing from "./RitRing";
+import InitialsAvatar from "./InitialsAvatar";
 
 interface LeadCardProps {
   lead: Lead;
