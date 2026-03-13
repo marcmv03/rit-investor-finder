@@ -35,8 +35,6 @@ export interface Lead {
   interestZone: string;
 }
 
-const photos = [lead1, lead2, lead3, lead4, lead5];
-const pickPhoto = (i: number) => photos[i % photos.length];
 
 // Helper to create a lead from spreadsheet data
 function mkLead(
