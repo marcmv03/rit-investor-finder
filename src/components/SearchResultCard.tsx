@@ -3,6 +3,7 @@ import { Sparkles, Save, Check, Eye, Loader2, Crown, GraduationCap, Heart } from
 import type { Lead } from "@/data/leads";
 import { saveLead, isLeadSaved } from "@/data/leads";
 import RitRing from "./RitRing";
+import InitialsAvatar from "./InitialsAvatar";
 import { toast } from "sonner";
 
 interface SearchResultCardProps {
