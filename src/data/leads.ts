@@ -63,7 +63,7 @@ function mkLead(
     name,
     title,
     company,
-    photo: pickPhoto(id - 1),
+    
     location,
     linkedinUrl,
     netWorthScore,
