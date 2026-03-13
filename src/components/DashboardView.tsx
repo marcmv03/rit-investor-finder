@@ -466,11 +466,7 @@ const DashboardView = () => {
                   className="flex items-center gap-3 rounded-lg border border-border/40 bg-secondary/10 p-3 animate-fade-in hover:border-[hsl(var(--gold)/0.15)] transition-colors"
                   style={{ animationDelay: `${i * 80}ms` }}
                 >
-                  <img
-                    src={lead.photo}
-                    alt={lead.name}
-                    className="h-10 w-10 rounded-full object-cover ring-1 ring-border"
-                  />
+                  <InitialsAvatar name={lead.name} size="md" className="ring-1 ring-border" />
                   <div className="flex-1 min-w-0">
                     <p className="font-display text-xs font-semibold text-foreground truncate">
                       {lead.name}

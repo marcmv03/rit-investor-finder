@@ -1,4 +1,5 @@
 import type { Lead } from "@/data/leads";
+import InitialsAvatar from "./InitialsAvatar";
 import { ShieldCheck, Clock, Plus, Check } from "lucide-react";
 import { saveLead, isLeadSaved } from "@/data/leads";
 import { useState } from "react";

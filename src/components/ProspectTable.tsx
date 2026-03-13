@@ -8,6 +8,7 @@ import {
   Heart, DollarSign, Signal,
 } from "lucide-react";
 import { toast } from "sonner";
+import InitialsAvatar from "./InitialsAvatar";
 
 interface ProspectTableProps {
   leads: Lead[];
