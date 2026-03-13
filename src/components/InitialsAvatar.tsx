@@ -33,7 +33,7 @@ function pickColor(name: string) {
   return colors[Math.abs(hash) % colors.length];
 }
 
-const InitialsAvatar = ({ name, size = "lg", className = "" }: InitialsAvatarProps & { size?: "sm" | "md" | "lg" | "xl" }) => (
+const InitialsAvatar = ({ name, size = "lg", className = "" }: InitialsAvatarProps) => (
   <div
     className={`rounded-full flex items-center justify-center font-display font-semibold shrink-0 ${sizeMap[size]} ${pickColor(name)} ${className}`}
   >
