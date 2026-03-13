@@ -195,18 +195,21 @@ const ProspectTable = ({ leads, onSaved }: ProspectTableProps) => {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-border overflow-hidden bg-card/50 backdrop-blur-sm">
-        <table className="w-full text-sm">
+      <div className="rounded-xl border border-border overflow-x-auto bg-card/50 backdrop-blur-sm">
+        <table className="w-full text-sm min-w-[1400px]">
           <thead>
             <tr className="border-b border-border bg-secondary/30">
-              <th className="text-left px-5 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Perfil</th>
-              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Empresa</th>
-              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Ubicación</th>
-              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Presupuesto</th>
-              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">NW Score</th>
-              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">LinkedIn</th>
-              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Scoring RIT</th>
-              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Acción</th>
+              <th className="text-left px-5 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Perfil</th>
+              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Empresa</th>
+              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Ubicación</th>
+              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Presupuesto</th>
+              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">NW Score</th>
+              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Señales Patrimonio</th>
+              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Educación</th>
+              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Intereses</th>
+              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">LinkedIn</th>
+              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Scoring RIT</th>
+              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Acción</th>
             </tr>
           </thead>
           <tbody>
@@ -311,6 +314,45 @@ const TableRow = ({ lead, index, status, isExpanded, scoring, enriched, isSaved,
         </span>
       </td>
 
+      {/* Wealth Signals */}
+      <td className="px-4 py-4">
+        {enriched ? (
+          <div className="flex flex-wrap gap-1 max-w-[200px] animate-fade-in">
+            {enriched.wealthSignals.slice(0, 3).map((s, idx) => (
+              <span key={idx} className="inline-block rounded-full border border-[hsl(var(--gold)/0.2)] bg-[hsl(var(--gold)/0.05)] px-2 py-0.5 text-[9px] text-gold truncate max-w-[180px]">
+                {s}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span className="text-[10px] text-muted-foreground/30">—</span>
+        )}
+      </td>
+
+      {/* Education */}
+      <td className="px-4 py-4">
+        {enriched ? (
+          <p className="text-[11px] text-secondary-foreground max-w-[180px] truncate animate-fade-in">{enriched.education}</p>
+        ) : (
+          <span className="text-[10px] text-muted-foreground/30">—</span>
+        )}
+      </td>
+
+      {/* Interests */}
+      <td className="px-4 py-4">
+        {enriched ? (
+          <div className="flex flex-wrap gap-1 max-w-[180px] animate-fade-in">
+            {enriched.interests.slice(0, 3).map((interest, idx) => (
+              <span key={idx} className="inline-block rounded-full bg-secondary/60 border border-border/40 px-2 py-0.5 text-[9px] text-secondary-foreground truncate max-w-[160px]">
+                {interest}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span className="text-[10px] text-muted-foreground/30">—</span>
+        )}
+      </td>
+
       {/* LinkedIn */}
       <td className="px-4 py-4 text-center">
         <a
@@ -388,7 +430,7 @@ const TableRow = ({ lead, index, status, isExpanded, scoring, enriched, isSaved,
 
 const ExpandedDetail = ({ lead, scoring, enriched }: { lead: Lead; scoring: ScoringData; enriched: EnrichedData }) => (
   <tr className="animate-fade-in">
-    <td colSpan={8} className="px-5 py-0">
+    <td colSpan={11} className="px-5 py-0">
       <div className="mx-4 mb-4 rounded-xl border border-[hsl(var(--gold)/0.12)] bg-[hsl(var(--gold)/0.02)] p-6">
         <div className="grid grid-cols-3 gap-6">
           {/* RIT Breakdown */}
