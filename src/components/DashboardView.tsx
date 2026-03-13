@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Users, Zap, Crown, Clock, TrendingUp, Target, Globe } from "lucide-react";
+import InitialsAvatar from "./InitialsAvatar";
 import { getSavedLeads, getSavedSearches, searchDatabase, type Lead } from "@/data/leads";
 import {
   ResponsiveContainer,
