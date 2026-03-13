@@ -195,18 +195,21 @@ const ProspectTable = ({ leads, onSaved }: ProspectTableProps) => {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-border overflow-hidden bg-card/50 backdrop-blur-sm">
-        <table className="w-full text-sm">
+      <div className="rounded-xl border border-border overflow-x-auto bg-card/50 backdrop-blur-sm">
+        <table className="w-full text-sm min-w-[1400px]">
           <thead>
             <tr className="border-b border-border bg-secondary/30">
-              <th className="text-left px-5 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Perfil</th>
-              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Empresa</th>
-              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Ubicación</th>
-              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Presupuesto</th>
-              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">NW Score</th>
-              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">LinkedIn</th>
-              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Scoring RIT</th>
-              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Acción</th>
+              <th className="text-left px-5 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Perfil</th>
+              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Empresa</th>
+              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Ubicación</th>
+              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Presupuesto</th>
+              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">NW Score</th>
+              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Señales Patrimonio</th>
+              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Educación</th>
+              <th className="text-left px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Intereses</th>
+              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">LinkedIn</th>
+              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Scoring RIT</th>
+              <th className="text-center px-4 py-3.5 font-sans text-[10px] font-medium uppercase tracking-widest text-muted-foreground whitespace-nowrap">Acción</th>
             </tr>
           </thead>
           <tbody>
