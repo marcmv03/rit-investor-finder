@@ -430,7 +430,7 @@ const TableRow = ({ lead, index, status, isExpanded, scoring, enriched, isSaved,
 
 const ExpandedDetail = ({ lead, scoring, enriched }: { lead: Lead; scoring: ScoringData; enriched: EnrichedData }) => (
   <tr className="animate-fade-in">
-    <td colSpan={8} className="px-5 py-0">
+    <td colSpan={11} className="px-5 py-0">
       <div className="mx-4 mb-4 rounded-xl border border-[hsl(var(--gold)/0.12)] bg-[hsl(var(--gold)/0.02)] p-6">
         <div className="grid grid-cols-3 gap-6">
           {/* RIT Breakdown */}
