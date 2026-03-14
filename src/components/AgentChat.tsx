@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Search, ArrowRight, RotateCcw } from "lucide-react";
-import { filterLeads, searchDatabase, type Lead } from "@/data/leads";
 import { supabase } from "@/integrations/supabase/client";
+import { dbLeadToLead, type Lead, type DbLead } from "@/data/leads";
 import { toast } from "sonner";
 
 interface Message {
@@ -20,11 +20,96 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
   const [inputValue, setInputValue] = useState("");
   const [searchComplete, setSearchComplete] = useState(false);
   const [started, setStarted] = useState(false);
+  const [activeSearchId, setActiveSearchId] = useState<string | null>(null);
+  const [realtimeLeads, setRealtimeLeads] = useState<Lead[]>([]);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // Subscribe to realtime leads when we have a search_id
+  useEffect(() => {
+    if (!activeSearchId) return;
+
+    // First, fetch any leads already inserted
+    const fetchExisting = async () => {
+      const { data } = await supabase
+        .from("leads")
+        .select("*")
+        .eq("search_id", activeSearchId);
+      if (data && data.length > 0) {
+        const mapped = (data as DbLead[]).map(dbLeadToLead);
+        setRealtimeLeads(mapped);
+        resetDebounce(mapped);
+      }
+    };
+    fetchExisting();
+
+    const channel = supabase
+      .channel(`leads-${activeSearchId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "leads",
+          filter: `search_id=eq.${activeSearchId}`,
+        },
+        (payload) => {
+          const newLead = dbLeadToLead(payload.new as DbLead);
+          setRealtimeLeads((prev) => {
+            const updated = [...prev, newLead];
+            resetDebounce(updated);
+            return updated;
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [activeSearchId]);
+
+  const resetDebounce = useCallback((leads: Lead[]) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      // No new leads for 8 seconds → finalize
+      if (leads.length > 0) {
+        setMessages((prev) => [
+          ...prev,
+          { role: "assistant", content: `**${leads.length} inversores** encontrados en la base de datos.` },
+        ]);
+        setSearchComplete(true);
+        onResultsFound(leads, {});
+        setActiveSearchId(null);
+      }
+    }, 8000);
+  }, [onResultsFound]);
+
+  const triggerWebhookSearch = async (query: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke("trigger-search", {
+        body: { query },
+      });
+      if (error) throw error;
+      const searchId = data?.search_id;
+      if (!searchId) throw new Error("No search_id returned");
+
+      setActiveSearchId(searchId);
+      setRealtimeLeads([]);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: "Buscando perfiles en fuentes externas… Los resultados aparecerán en tiempo real." },
+      ]);
+    } catch (err) {
+      console.error("trigger-search error:", err);
+      toast.error("Error al lanzar la búsqueda. Intenta de nuevo.");
+    }
+  };
 
   const callAgent = async (conversationMessages: Message[]) => {
     setIsTyping(true);
@@ -45,54 +130,20 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         const toolCall = msg.tool_calls[0];
         if (toolCall.function?.name === "execute_search") {
           const filters = JSON.parse(toolCall.function.arguments || "{}");
-          
-          setMessages((prev) => [
-            ...prev,
-            { role: "assistant", content: "Buscando perfiles en la base de datos…" },
-          ]);
+
+          // Build a human-readable query from filters
+          const queryParts: string[] = [];
+          if (filters.sector) queryParts.push(filters.sector);
+          if (filters.location) queryParts.push(filters.location);
+          if (filters.targetBudget) queryParts.push(filters.targetBudget);
+          if (filters.culturalCluster) queryParts.push(filters.culturalCluster);
+          if (filters.minScore) queryParts.push(`score>${filters.minScore}`);
+          if (filters.capitalVehicle) queryParts.push(filters.capitalVehicle);
+          if (filters.signalStrength) queryParts.push(filters.signalStrength);
+          const queryStr = queryParts.join(", ") || conversationMessages[conversationMessages.length - 1]?.content || "búsqueda general";
+
           setIsTyping(false);
-
-          setTimeout(() => {
-            const results = filterLeads({
-              sector: filters.sector || undefined,
-              location: filters.location || undefined,
-              targetBudget: filters.targetBudget || undefined,
-              culturalCluster: filters.culturalCluster || undefined,
-              minScore: filters.minScore || undefined,
-              capitalVehicle: filters.capitalVehicle || undefined,
-              signalStrength: filters.signalStrength || undefined,
-            });
-
-            if (results.length > 0) {
-              setMessages((prev) => [
-                ...prev,
-                { role: "assistant", content: `**${results.length} inversores** encontrados que coinciden con tu búsqueda.` },
-              ]);
-              setSearchComplete(true);
-              onResultsFound(results, filters);
-            } else {
-              // Broaden search
-              const broad = filterLeads({
-                sector: filters.sector || undefined,
-                minScore: filters.minScore ? Math.max(40, filters.minScore - 20) : undefined,
-              });
-              if (broad.length > 0) {
-                setMessages((prev) => [
-                  ...prev,
-                  { role: "assistant", content: `Criterios ampliados: **${broad.length} inversores** relevantes encontrados.` },
-                ]);
-                setSearchComplete(true);
-                onResultsFound(broad, filters);
-              } else {
-                setMessages((prev) => [
-                  ...prev,
-                  { role: "assistant", content: `Mostrando toda la base de datos: **${searchDatabase.length} inversores**.` },
-                ]);
-                setSearchComplete(true);
-                onResultsFound(searchDatabase, {});
-              }
-            }
-          }, 800);
+          await triggerWebhookSearch(queryStr);
           return;
         }
       }
@@ -208,7 +259,7 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
           </div>
         ))}
 
-        {isTyping && (
+        {(isTyping || (activeSearchId && !searchComplete)) && (
           <div className="flex justify-start animate-fade-in">
             <div className="rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3">
               <div className="flex gap-1.5 items-center h-5">
@@ -219,10 +270,22 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
             </div>
           </div>
         )}
+
+        {/* Show realtime lead count while waiting */}
+        {activeSearchId && realtimeLeads.length > 0 && !searchComplete && (
+          <div className="flex justify-start animate-fade-in">
+            <div className="rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3">
+              <p className="text-[13px] text-foreground">
+                <strong className="text-gold font-semibold">{realtimeLeads.length}</strong> perfiles encontrados hasta ahora…
+              </p>
+            </div>
+          </div>
+        )}
+
         <div ref={messagesEndRef} />
       </div>
 
-      {!searchComplete && !isTyping && (
+      {!searchComplete && !isTyping && !activeSearchId && (
         <div className="flex gap-2">
           <input
             type="text"

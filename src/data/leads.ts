@@ -451,3 +451,78 @@ export function deleteSavedSearch(id: string): void {
   const searches = getSavedSearches().filter((s) => s.id !== id);
   localStorage.setItem(SEARCHES_KEY, JSON.stringify(searches));
 }
+
+// ── DB Lead → Frontend Lead mapper ──
+export interface DbLead {
+  id: string;
+  search_id: string | null;
+  full_name: string | null;
+  company: string | null;
+  position: string | null;
+  status: string | null;
+  luxury_score: number | null;
+  wealth_signals: string | null;
+  education: string | null;
+  revenue: string | null;
+  linkedin_url: string | null;
+  created_at: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  email: string | null;
+  company_summary: string | null;
+  company_size: number | null;
+  location: string | null;
+  main_interests: string | null;
+  life_stage: string | null;
+}
+
+function parseJsonArray(val: string | null): string[] {
+  if (!val) return [];
+  try {
+    const parsed = JSON.parse(val);
+    return Array.isArray(parsed) ? parsed : [val];
+  } catch {
+    return val.split(",").map((s) => s.trim()).filter(Boolean);
+  }
+}
+
+export function dbLeadToLead(db: DbLead): Lead {
+  const score = db.luxury_score ?? 50;
+  const tierLabel: "Ultra High" | "High" | "Medium" =
+    score >= 90 ? "Ultra High" : score >= 70 ? "High" : "Medium";
+
+  return {
+    id: db.id,
+    name: db.full_name || `${db.first_name || ""} ${db.last_name || ""}`.trim() || "Sin nombre",
+    title: db.position || "",
+    company: db.company || "",
+    location: db.location || "",
+    linkedinUrl: db.linkedin_url || "",
+    netWorthScore: score,
+    sourceOfWealth: "",
+    culturalCluster: "",
+    capitalVehicle: "",
+    lifeStage: db.life_stage || "",
+    motivationMadrid: "",
+    propertyProfileFit: "",
+    targetBudget: db.revenue || "",
+    preferredZones: "",
+    signalStrength: db.status || "Passive",
+    entryPoint: "",
+    ritScore: 0,
+    relevance: 0,
+    intention: 0,
+    tier: 0,
+    tierLabel,
+    assetVerified: false,
+    netWorthRange: db.revenue || "",
+    aiSummary: db.company_summary || "",
+    enriched: false,
+    sector: "",
+    interests: parseJsonArray(db.main_interests),
+    wealthSignals: parseJsonArray(db.wealth_signals),
+    education: db.education || "",
+    recentNews: [],
+    interestZone: "",
+  };
+}

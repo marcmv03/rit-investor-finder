@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { getSavedLeads, removeSavedLead, saveSearch, type Lead } from "@/data/leads";
+import { getSavedLeads, removeSavedLead, type Lead } from "@/data/leads";
 import LeadDetail from "@/components/LeadDetail";
 import AgentChat from "@/components/AgentChat";
 import ProcessAnimation from "@/components/ProcessAnimation";
