@@ -44,6 +44,13 @@ const AgentChat = ({ onResultsFound, onReset, onSaveResults }: AgentChatProps) =
         ...prev,
         { role: "assistant", content: output },
       ]);
+
+      // Detect if the response contains table/results (markdown table or multiple profiles)
+      const looksLikeResults = output.includes("|") && output.includes("---") || output.includes("perfil") && output.length > 500;
+      if (looksLikeResults && isSearching) {
+        setHasResults(true);
+      }
+
       onResultsFound?.(output);
     } catch (err) {
       console.error("Agent error:", err);
