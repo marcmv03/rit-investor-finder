@@ -1,7 +1,6 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Search, ArrowRight, RotateCcw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { dbLeadToLead, type Lead, type DbLead } from "@/data/leads";
 import { toast } from "sonner";
 
 interface Message {
@@ -10,7 +9,7 @@ interface Message {
 }
 
 interface AgentChatProps {
-  onResultsFound: (leads: Lead[], filters?: Record<string, any>) => void;
+  onResultsFound?: (output: string) => void;
   onReset?: () => void;
 }
 
@@ -18,143 +17,29 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [inputValue, setInputValue] = useState("");
-  const [searchComplete, setSearchComplete] = useState(false);
   const [started, setStarted] = useState(false);
-  const [activeSearchId, setActiveSearchId] = useState<string | null>(null);
-  const [realtimeLeads, setRealtimeLeads] = useState<Lead[]>([]);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [sessionId] = useState(() => crypto.randomUUID());
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Subscribe to realtime leads when we have a search_id
-  useEffect(() => {
-    if (!activeSearchId) return;
-
-    // First, fetch any leads already inserted
-    const fetchExisting = async () => {
-      const { data } = await supabase
-        .from("leads")
-        .select("*")
-        .eq("search_id", activeSearchId);
-      if (data && data.length > 0) {
-        const mapped = (data as DbLead[]).map(dbLeadToLead);
-        setRealtimeLeads(mapped);
-        resetDebounce(mapped);
-      }
-    };
-    fetchExisting();
-
-    const channel = supabase
-      .channel(`leads-${activeSearchId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "leads",
-          filter: `search_id=eq.${activeSearchId}`,
-        },
-        (payload) => {
-          const newLead = dbLeadToLead(payload.new as DbLead);
-          setRealtimeLeads((prev) => {
-            const updated = [...prev, newLead];
-            resetDebounce(updated);
-            return updated;
-          });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, [activeSearchId]);
-
-  const resetDebounce = useCallback((leads: Lead[]) => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      // No new leads for 8 seconds → finalize
-      if (leads.length > 0) {
-        setMessages((prev) => [
-          ...prev,
-          { role: "assistant", content: `**${leads.length} inversores** encontrados en la base de datos.` },
-        ]);
-        setSearchComplete(true);
-        onResultsFound(leads, {});
-        setActiveSearchId(null);
-      }
-    }, 8000);
-  }, [onResultsFound]);
-
-  const triggerWebhookSearch = async (query: string) => {
-    try {
-      const { data, error } = await supabase.functions.invoke("trigger-search", {
-        body: { query },
-      });
-      if (error) throw error;
-      const searchId = data?.search_id;
-      if (!searchId) throw new Error("No search_id returned");
-
-      setActiveSearchId(searchId);
-      setRealtimeLeads([]);
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: "Buscando perfiles en fuentes externas… Los resultados aparecerán en tiempo real." },
-      ]);
-    } catch (err) {
-      console.error("trigger-search error:", err);
-      toast.error("Error al lanzar la búsqueda. Intenta de nuevo.");
-    }
-  };
-
-  const callAgent = async (conversationMessages: Message[]) => {
+  const sendMessage = async (text: string) => {
     setIsTyping(true);
     try {
       const { data, error } = await supabase.functions.invoke("agent-chat", {
-        body: { messages: conversationMessages },
+        body: { message: text, sessionId },
       });
 
       if (error) throw error;
 
-      const choice = data?.choices?.[0];
-      if (!choice) throw new Error("No response from AI");
-
-      const msg = choice.message;
-
-      // Check if AI called execute_search
-      if (msg.tool_calls && msg.tool_calls.length > 0) {
-        const toolCall = msg.tool_calls[0];
-        if (toolCall.function?.name === "execute_search") {
-          const filters = JSON.parse(toolCall.function.arguments || "{}");
-
-          // Build a human-readable query from filters
-          const queryParts: string[] = [];
-          if (filters.sector) queryParts.push(filters.sector);
-          if (filters.location) queryParts.push(filters.location);
-          if (filters.targetBudget) queryParts.push(filters.targetBudget);
-          if (filters.culturalCluster) queryParts.push(filters.culturalCluster);
-          if (filters.minScore) queryParts.push(`score>${filters.minScore}`);
-          if (filters.capitalVehicle) queryParts.push(filters.capitalVehicle);
-          if (filters.signalStrength) queryParts.push(filters.signalStrength);
-          const queryStr = queryParts.join(", ") || conversationMessages[conversationMessages.length - 1]?.content || "búsqueda general";
-
-          setIsTyping(false);
-          await triggerWebhookSearch(queryStr);
-          return;
-        }
-      }
-
-      // Regular text response
-      if (msg.content) {
-        setMessages((prev) => [
-          ...prev,
-          { role: "assistant", content: msg.content },
-        ]);
-      }
+      const output = data?.output || "Sin respuesta del agente.";
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: output },
+      ]);
+      onResultsFound?.(output);
     } catch (err) {
       console.error("Agent error:", err);
       toast.error("Error al conectar con el agente. Intenta de nuevo.");
@@ -168,19 +53,17 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
     const text = inputValue.trim();
     setInputValue("");
 
-    if (!started) {
-      setStarted(true);
-      const newMessages: Message[] = [{ role: "user", content: text }];
-      setMessages(newMessages);
-      await callAgent(newMessages);
-      return;
-    }
+    if (!started) setStarted(true);
 
-    if (searchComplete) return;
+    setMessages((prev) => [...prev, { role: "user", content: text }]);
+    await sendMessage(text);
+  };
 
-    const newMessages = [...messages, { role: "user" as const, content: text }];
-    setMessages(newMessages);
-    await callAgent(newMessages);
+  const handleReset = () => {
+    setMessages([]);
+    setStarted(false);
+    setInputValue("");
+    onReset?.();
   };
 
   // ── Hero search box ──
@@ -222,9 +105,8 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
                 setInputValue(s);
                 setTimeout(() => {
                   setStarted(true);
-                  const newMessages: Message[] = [{ role: "user", content: s }];
-                  setMessages(newMessages);
-                  callAgent(newMessages);
+                  setMessages([{ role: "user", content: s }]);
+                  sendMessage(s);
                 }, 0);
               }}
               className="text-[11px] text-muted-foreground border border-border/50 rounded-full px-4 py-1.5 hover:border-[hsl(var(--gold-dim)/0.4)] hover:text-foreground transition-all duration-200"
@@ -248,7 +130,7 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
                 ? "rounded-2xl rounded-br-md bg-[hsl(var(--gold)/0.08)] border border-[hsl(var(--gold)/0.12)] px-5 py-3"
                 : "rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3"
             }`}>
-              <p className="text-[13px] leading-relaxed text-foreground">
+              <p className="text-[13px] leading-relaxed text-foreground whitespace-pre-wrap">
                 {msg.content.split("**").map((part, j) =>
                   j % 2 === 1
                     ? <strong key={j} className="text-gold font-semibold">{part}</strong>
@@ -259,7 +141,7 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
           </div>
         ))}
 
-        {(isTyping || (activeSearchId && !searchComplete)) && (
+        {isTyping && (
           <div className="flex justify-start animate-fade-in">
             <div className="rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3">
               <div className="flex gap-1.5 items-center h-5">
@@ -271,28 +153,17 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
           </div>
         )}
 
-        {/* Show realtime lead count while waiting */}
-        {activeSearchId && realtimeLeads.length > 0 && !searchComplete && (
-          <div className="flex justify-start animate-fade-in">
-            <div className="rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3">
-              <p className="text-[13px] text-foreground">
-                <strong className="text-gold font-semibold">{realtimeLeads.length}</strong> perfiles encontrados hasta ahora…
-              </p>
-            </div>
-          </div>
-        )}
-
         <div ref={messagesEndRef} />
       </div>
 
-      {!searchComplete && !isTyping && !activeSearchId && (
+      {!isTyping && (
         <div className="flex gap-2">
           <input
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
-            placeholder="Escribe tu respuesta…"
+            placeholder="Escribe tu mensaje…"
             className="flex-1 rounded-xl bg-card border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[hsl(var(--gold-dim))] transition-colors"
           />
           <button
@@ -305,11 +176,9 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         </div>
       )}
 
-      {searchComplete && onReset && (
-        <button onClick={onReset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-gold transition-colors mt-2">
-          <RotateCcw className="h-3 w-3" /> Nueva búsqueda
-        </button>
-      )}
+      <button onClick={handleReset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-gold transition-colors mt-3">
+        <RotateCcw className="h-3 w-3" /> Nueva búsqueda
+      </button>
     </div>
   );
 };

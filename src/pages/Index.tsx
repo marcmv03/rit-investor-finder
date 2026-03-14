@@ -1,23 +1,15 @@
-import { useState, useCallback } from "react";
-import { getSavedLeads, removeSavedLead, type Lead } from "@/data/leads";
+import { useState } from "react";
+import { getSavedLeads, type Lead } from "@/data/leads";
 import LeadDetail from "@/components/LeadDetail";
 import AgentChat from "@/components/AgentChat";
-import ProcessAnimation from "@/components/ProcessAnimation";
 import PastSearches from "@/components/PastSearches";
 import DashboardView from "@/components/DashboardView";
-import ProspectTable from "@/components/ProspectTable";
 import AppSidebar from "@/components/AppSidebar";
-import { toast } from "sonner";
 
 const Index = () => {
-  const [agentResults, setAgentResults] = useState<Lead[] | null>(null);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [crmLeads, setCrmLeads] = useState<Lead[]>(getSavedLeads());
   const [activeTab, setActiveTab] = useState("search");
-
-  const [showAnimation, setShowAnimation] = useState(false);
-  const [pendingResults, setPendingResults] = useState<Lead[] | null>(null);
-  const [searchFilters, setSearchFilters] = useState<Record<string, any>>({});
 
   const refreshCrm = () => setCrmLeads(getSavedLeads());
 
@@ -26,85 +18,38 @@ const Index = () => {
     if (value === "crm") refreshCrm();
   };
 
-  const handleAgentResults = useCallback((leads: Lead[], filters?: Record<string, any>) => {
-    setPendingResults(leads);
-    setSearchFilters(filters || {});
-    setShowAnimation(true);
-  }, []);
-
-  const handleAnimationComplete = useCallback(() => {
-    setShowAnimation(false);
-    if (pendingResults) {
-      setAgentResults(pendingResults);
-      setPendingResults(null);
-    }
-  }, [pendingResults]);
-
-  const handleAgentReset = () => {
-    setAgentResults(null);
-    setShowAnimation(false);
-    setPendingResults(null);
-  };
-
   return (
     <div className="min-h-screen bg-background flex">
       <AppSidebar activeTab={activeTab} onTabChange={handleTabChange} />
 
-      {/* Main content – offset by sidebar width */}
       <main className="flex-1 ml-14">
         <div className="mx-auto max-w-7xl px-8 py-10">
 
-          {/* ── SEARCH TAB ── */}
           {activeTab === "search" && (
             <div>
-              {!agentResults && !showAnimation && (
-                <div className="text-center mb-16 animate-fade-in pt-8">
-                  <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground mb-5 font-medium">
-                    Detección inteligente de inversores
-                  </p>
-                  <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-5 leading-[1.1]">
-                    Encuentra perfiles<br />
-                    <span className="gold-text">de alto patrimonio</span>
-                  </h1>
-                  <p className="text-muted-foreground text-sm max-w-lg mx-auto leading-relaxed">
-                    Nuestro agente te guiará para localizar inversores HNWI,
-                    enriquecer sus perfiles y guardarlos en tu pipeline.
-                  </p>
-                </div>
-              )}
+              <div className="text-center mb-16 animate-fade-in pt-8">
+                <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground mb-5 font-medium">
+                  Detección inteligente de inversores
+                </p>
+                <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-5 leading-[1.1]">
+                  Encuentra perfiles<br />
+                  <span className="gold-text">de alto patrimonio</span>
+                </h1>
+                <p className="text-muted-foreground text-sm max-w-lg mx-auto leading-relaxed">
+                  Nuestro agente te guiará para localizar inversores HNWI,
+                  enriquecer sus perfiles y guardarlos en tu pipeline.
+                </p>
+              </div>
 
-              {!showAnimation && !agentResults && (
-                <AgentChat onResultsFound={handleAgentResults} onReset={handleAgentReset} />
-              )}
-
-              {showAnimation && pendingResults && (
-                <ProcessAnimation totalLeads={pendingResults.length} onComplete={handleAnimationComplete} />
-              )}
-
-              {agentResults && agentResults.length > 0 && !showAnimation && (
-                <div className="animate-fade-in">
-                  <AgentChat onResultsFound={handleAgentResults} onReset={handleAgentReset} />
-                  <div className="mt-10">
-                    <ProspectTable leads={agentResults} onSaved={refreshCrm} />
-                  </div>
-                </div>
-              )}
+              <AgentChat />
             </div>
           )}
 
-          {/* ── HISTORY TAB ── */}
-          {activeTab === "history" && (
-            <PastSearches />
-          )}
-
-          {/* ── DASHBOARD TAB ── */}
-          {activeTab === "dashboard" && (
-            <DashboardView />
-          )}
+          {activeTab === "history" && <PastSearches />}
+          {activeTab === "dashboard" && <DashboardView />}
         </div>
       </main>
 
-      {/* Lead Detail Panel */}
       {selectedLead && (
         <>
           <div className="fixed inset-0 bg-background/60 backdrop-blur-sm z-40" onClick={() => setSelectedLead(null)} />
