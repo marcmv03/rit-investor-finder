@@ -55,7 +55,7 @@ LinkedIn: ${linkedinUrl}
 Provide wealth intelligence in the specified JSON format.`,
           },
         ],
-        search_domain_filter: linkedinUrl ? [new URL(linkedinUrl).hostname] : undefined,
+        temperature: 0.3,
         temperature: 0.3,
       }),
     });
