@@ -47,7 +47,7 @@ const Index = () => {
             </div>
           )}
 
-          {activeTab === "history" && <PastSearches />}
+          {activeTab === "history" && <PastSearches key={`history-${Date.now()}`} />}
           {activeTab === "dashboard" && <DashboardView />}
         </div>
       </main>

@@ -65,7 +65,21 @@ const RecentLeads = () => {
     );
   }
 
-  if (leads.length === 0) return null;
+  if (leads.length === 0) {
+    return (
+      <div className="mt-14 animate-fade-in">
+        <div className="flex flex-col items-center justify-center py-12 text-center">
+          <div className="h-14 w-14 rounded-full bg-secondary flex items-center justify-center mb-4">
+            <Users className="h-6 w-6 text-gold/60" />
+          </div>
+          <p className="font-display text-sm font-semibold text-foreground mb-1">Base de datos vacía</p>
+          <p className="text-[11px] text-muted-foreground max-w-xs">
+            Realiza una búsqueda con el agente y los perfiles aparecerán aquí automáticamente.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-14 animate-fade-in">
