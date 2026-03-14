@@ -1,20 +1,60 @@
 import { useState, useEffect } from "react";
 import { Clock, Search, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import { getSavedSearches, deleteSavedSearch, type SavedSearch } from "@/data/leads";
+import { supabase } from "@/integrations/supabase/client";
+import { dbLeadToLead, type Lead, type DbLead } from "@/data/leads";
 import ProspectTable from "./ProspectTable";
 
+interface DbSearch {
+  id: string;
+  query: string;
+  created_at: string;
+}
+
 const PastSearches = () => {
-  const [searches, setSearches] = useState<SavedSearch[]>([]);
+  const [searches, setSearches] = useState<DbSearch[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedLeads, setExpandedLeads] = useState<Lead[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchSearches = async () => {
+    setLoading(true);
+    const { data } = await supabase
+      .from("searches")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    setSearches((data as DbSearch[]) || []);
+    setLoading(false);
+  };
 
   useEffect(() => {
-    setSearches(getSavedSearches());
+    fetchSearches();
   }, []);
 
-  const handleDelete = (id: string) => {
-    deleteSavedSearch(id);
-    setSearches(getSavedSearches());
+  const handleExpand = async (id: string) => {
+    if (expandedId === id) {
+      setExpandedId(null);
+      return;
+    }
+    setExpandedId(id);
+    const { data } = await supabase
+      .from("leads")
+      .select("*")
+      .eq("search_id", id);
+    setExpandedLeads(data ? (data as DbLead[]).map(dbLeadToLead) : []);
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-24 animate-fade-in">
+        <div className="flex gap-1.5 items-center">
+          {[0, 150, 300].map((d) => (
+            <span key={d} className="h-2 w-2 rounded-full bg-muted-foreground animate-pulse" style={{ animationDelay: `${d}ms` }} />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (searches.length === 0) {
     return (
@@ -49,9 +89,8 @@ const PastSearches = () => {
             key={search.id}
             className="rounded-xl border border-border/60 bg-card/50 backdrop-blur-sm overflow-hidden transition-all duration-300"
           >
-            {/* Search header */}
             <button
-              onClick={() => setExpandedId(isExpanded ? null : search.id)}
+              onClick={() => handleExpand(search.id)}
               className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-secondary/10 transition-colors"
             >
               <div className="flex items-center gap-4">
@@ -60,27 +99,16 @@ const PastSearches = () => {
                 </div>
                 <div>
                   <p className="font-display text-sm font-semibold text-foreground">
-                    {search.filters.sector || "Todos los sectores"}
-                    {(search.filters as any).tierLabel && ` · ${(search.filters as any).tierLabel}`}
-                    {search.filters.targetBudget && ` · ${search.filters.targetBudget}`}
-                    {search.filters.location && ` · ${search.filters.location}`}
+                    {search.query}
                   </p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    {new Date(search.timestamp).toLocaleDateString("es-ES", {
+                    {new Date(search.created_at).toLocaleDateString("es-ES", {
                       day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
                     })}
-                    {" · "}
-                    <span className="text-gold/70">{search.leads.length} resultados</span>
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <button
-                  onClick={(e) => { e.stopPropagation(); handleDelete(search.id); }}
-                  className="rounded-lg p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
                 {isExpanded ? (
                   <ChevronUp className="h-4 w-4 text-muted-foreground" />
                 ) : (
@@ -89,10 +117,13 @@ const PastSearches = () => {
               </div>
             </button>
 
-            {/* Expanded table */}
             {isExpanded && (
               <div className="border-t border-border/40 animate-fade-in p-5 bg-card/30">
-                <ProspectTable leads={search.leads} />
+                {expandedLeads.length > 0 ? (
+                  <ProspectTable leads={expandedLeads} />
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-4">Sin resultados para esta búsqueda</p>
+                )}
               </div>
             )}
           </div>
