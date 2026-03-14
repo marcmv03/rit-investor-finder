@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { getSavedLeads, type Lead } from "@/data/leads";
 import LeadDetail from "@/components/LeadDetail";
 import AgentChat from "@/components/AgentChat";
@@ -11,13 +11,15 @@ const Index = () => {
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [crmLeads, setCrmLeads] = useState<Lead[]>(getSavedLeads());
   const [activeTab, setActiveTab] = useState("search");
+  const [historyKey, setHistoryKey] = useState(0);
 
   const refreshCrm = () => setCrmLeads(getSavedLeads());
 
-  const handleTabChange = (value: string) => {
+  const handleTabChange = useCallback((value: string) => {
     setActiveTab(value);
     if (value === "crm") refreshCrm();
-  };
+    if (value === "history") setHistoryKey((k) => k + 1);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -47,7 +49,7 @@ const Index = () => {
             </div>
           )}
 
-          {activeTab === "history" && <PastSearches key={`history-${Date.now()}`} />}
+          {activeTab === "history" && <PastSearches key={historyKey} />}
           {activeTab === "dashboard" && <DashboardView />}
         </div>
       </main>
