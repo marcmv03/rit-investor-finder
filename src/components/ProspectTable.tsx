@@ -170,7 +170,7 @@ const ProspectTable = ({ leads, onSaved }: ProspectTableProps) => {
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
             {scoredCount === 0 && enrichingCount === 0
-              ? "Paso 1 · Enriquece los perfiles con Perplexity para obtener inteligencia y scoring IA"
+              ? "Paso 1 · Enriquece los perfiles para obtener inteligencia y scoring IA"
               : enrichingCount > 0
               ? `Analizando perfiles… ${scoredCount}/${leads.length} completados`
               : scoredCount < leads.length
@@ -378,7 +378,7 @@ const TableRow = ({ lead, index, status, isExpanded, scoring, enriched, isSaved,
         )}
         {status === "enriching" && (
           <div className="inline-flex items-center gap-1.5 text-[10px] text-gold/70">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Perplexity…
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Analizando…
           </div>
         )}
         {status === "enriched" && (
@@ -489,12 +489,23 @@ const ExpandedDetail = ({ lead, scoring, enriched }: { lead: Lead; scoring: Scor
               <Newspaper className="h-3 w-3 text-gold/60" /> Noticias
             </p>
             <ul className="space-y-1.5">
-              {enriched.recentNews.map((news, idx) => (
-                <li key={idx} className="flex items-start gap-2 text-[11px] text-secondary-foreground">
-                  <Newspaper className="h-3 w-3 text-muted-foreground/40 mt-0.5 flex-shrink-0" />
-                  {news}
-                </li>
-              ))}
+              {enriched.recentNews.map((news, idx) => {
+                const urlMatch = news.match(/(https?:\/\/[^\s]+)/);
+                const text = urlMatch ? news.replace(urlMatch[0], '').replace(/\s*[-–—]\s*$/, '').trim() : news;
+                return (
+                  <li key={idx} className="flex items-start gap-2 text-[11px] text-secondary-foreground">
+                    <Newspaper className="h-3 w-3 text-muted-foreground/40 mt-0.5 flex-shrink-0" />
+                    <span>
+                      {text}
+                      {urlMatch && (
+                        <a href={urlMatch[0]} target="_blank" rel="noopener noreferrer" className="ml-1.5 text-gold/70 hover:text-gold underline underline-offset-2">
+                          ver fuente
+                        </a>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
 
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium mt-3">Justificación IA</p>
