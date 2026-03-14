@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Search, ArrowRight, RotateCcw } from "lucide-react";
+import { Search, ArrowRight, RotateCcw, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -18,6 +18,7 @@ interface AgentChatProps {
 const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [started, setStarted] = useState(false);
   const [sessionId] = useState(() => crypto.randomUUID());
@@ -47,6 +48,7 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
       toast.error("Error al conectar con el agente. Intenta de nuevo.");
     } finally {
       setIsTyping(false);
+      setIsSearching(false);
     }
   };
 
@@ -57,6 +59,11 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
 
     if (!started) setStarted(true);
 
+    // If we already have at least 2 messages (1 round of Q&A), this is likely the search confirmation
+    if (messages.length >= 2) {
+      setIsSearching(true);
+    }
+
     setMessages((prev) => [...prev, { role: "user", content: text }]);
     await sendMessage(text);
   };
@@ -64,6 +71,7 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
   const handleReset = () => {
     setMessages([]);
     setStarted(false);
+    setIsSearching(false);
     setInputValue("");
     onReset?.();
   };
@@ -141,40 +149,57 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
           </div>
         ))}
 
+        {/* Typing indicator: rich search animation or simple dots */}
         {isTyping && (
           <div className="flex justify-start animate-fade-in">
-            <div className="rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3">
-              <div className="flex gap-1.5 items-center h-5">
-                {[0, 150, 300].map((d) => (
-                  <span key={d} className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse" style={{ animationDelay: `${d}ms` }} />
-                ))}
+            {isSearching ? (
+              <div className="w-full max-w-sm rounded-2xl rounded-bl-md border border-[hsl(var(--gold)/0.3)] bg-card/80 shadow-[0_0_30px_hsl(var(--gold)/0.05)] px-5 py-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="h-9 w-9 rounded-lg bg-[hsl(var(--gold)/0.15)] border border-[hsl(var(--gold)/0.3)] flex items-center justify-center">
+                    <Loader2 className="h-4 w-4 text-gold animate-spin" />
+                  </div>
+                  <div>
+                    <p className="font-display text-sm font-semibold text-foreground">Buscando inversores</p>
+                    <p className="text-[11px] text-muted-foreground">Escaneando base de datos…</p>
+                  </div>
+                </div>
+                <div className="h-1 w-full rounded-full bg-secondary/60 overflow-hidden">
+                  <div className="h-full w-1/3 rounded-full gold-gradient animate-[search-bar_1.5s_ease-in-out_infinite]" />
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3">
+                <div className="flex gap-1.5 items-center h-5">
+                  {[0, 150, 300].map((d) => (
+                    <span key={d} className="h-1.5 w-1.5 rounded-full bg-muted-foreground animate-pulse" style={{ animationDelay: `${d}ms` }} />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
         <div ref={messagesEndRef} />
       </div>
 
-      {!isTyping && (
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSend()}
-            placeholder="Escribe tu mensaje…"
-            className="flex-1 rounded-xl bg-card border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[hsl(var(--gold-dim))] transition-colors"
-          />
-          <button
-            onClick={handleSend}
-            disabled={!inputValue.trim()}
-            className="rounded-xl gold-gradient px-4 py-3 text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-30"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      {/* Input always visible */}
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSend()}
+          placeholder="Escribe tu mensaje…"
+          className="flex-1 rounded-xl bg-card border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[hsl(var(--gold-dim))] transition-colors"
+        />
+        <button
+          onClick={handleSend}
+          disabled={!inputValue.trim() || isTyping}
+          className="rounded-xl gold-gradient px-4 py-3 text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-30"
+        >
+          <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
 
       <button onClick={handleReset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-gold transition-colors mt-3">
         <RotateCcw className="h-3 w-3" /> Nueva búsqueda
