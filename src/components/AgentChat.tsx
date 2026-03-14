@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Search, ArrowRight, RotateCcw, Loader2 } from "lucide-react";
+import { Search, ArrowRight, RotateCcw, Loader2, Save, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -13,12 +13,14 @@ interface Message {
 interface AgentChatProps {
   onResultsFound?: (output: string) => void;
   onReset?: () => void;
+  onSaveResults?: () => void;
 }
 
-const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
+const AgentChat = ({ onResultsFound, onReset, onSaveResults }: AgentChatProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
+  const [hasResults, setHasResults] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [started, setStarted] = useState(false);
   const [sessionId] = useState(() => crypto.randomUUID());
@@ -42,6 +44,13 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         ...prev,
         { role: "assistant", content: output },
       ]);
+
+      // Detect if the response contains table/results (markdown table or multiple profiles)
+      const looksLikeResults = output.includes("|") && output.includes("---") || output.includes("perfil") && output.length > 500;
+      if (looksLikeResults && isSearching) {
+        setHasResults(true);
+      }
+
       onResultsFound?.(output);
     } catch (err) {
       console.error("Agent error:", err);
@@ -72,8 +81,14 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
     setMessages([]);
     setStarted(false);
     setIsSearching(false);
+    setHasResults(false);
     setInputValue("");
     onReset?.();
+  };
+
+  const handleSaveResults = () => {
+    toast.success("Resultados guardados en tu pipeline");
+    onSaveResults?.();
   };
 
   // ── Hero search box ──
@@ -201,9 +216,31 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
         </button>
       </div>
 
-      <button onClick={handleReset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-gold transition-colors mt-3">
-        <RotateCcw className="h-3 w-3" /> Nueva búsqueda
-      </button>
+      {/* Action buttons after results */}
+      {hasResults && !isTyping && (
+        <div className="flex items-center gap-3 mt-4 animate-fade-in">
+          <button
+            onClick={handleSaveResults}
+            className="inline-flex items-center gap-2 rounded-xl gold-gradient px-5 py-3 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
+          >
+            <Save className="h-4 w-4" />
+            Guardar resultados
+          </button>
+          <button
+            onClick={handleReset}
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground hover:border-[hsl(var(--gold-dim)/0.4)] transition-all"
+          >
+            <RefreshCw className="h-4 w-4" />
+            Nueva búsqueda
+          </button>
+        </div>
+      )}
+
+      {!hasResults && (
+        <button onClick={handleReset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-gold transition-colors mt-3">
+          <RotateCcw className="h-3 w-3" /> Nueva búsqueda
+        </button>
+      )}
     </div>
   );
 };
