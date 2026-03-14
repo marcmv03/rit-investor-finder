@@ -32,10 +32,10 @@ const PIE_COLORS = [GOLD, GOLD_DIM, GOLD_LIGHT, MUTED, CREAM, "hsl(38, 30%, 65%)
 // Demo data for when localStorage is empty
 const DEMO_SEARCHES = [
   { name: "CEOs IA Barcelona", leads: 8 },
-  { name: "Family Office Madrid", leads: 12 },
-  { name: "Founders Marbella", leads: 5 },
+  { name: "Family Office Madrid (Salamanca/Jerónimos)", leads: 12 },
+  { name: "Founders Marbella Golden Mile", leads: 5 },
   { name: "Real Estate Mallorca", leads: 9 },
-  { name: "Tech Investors BCN", leads: 7 },
+  { name: "UHNWI Ibiza & Formentera", leads: 7 },
   { name: "UHNWI Mónaco-Madrid", leads: 6 },
 ];
 
@@ -141,9 +141,14 @@ const DashboardView = () => {
       {/* Header */}
       <div className="flex items-end justify-between">
         <div>
-          <h2 className="font-display text-2xl font-bold text-foreground">
-            Dashboard <span className="gold-text">Aureum</span>
-          </h2>
+          <div className="flex items-center gap-4 mb-2">
+            <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-secondary/50 border border-border/80 shadow-lg">
+              <span className="font-display text-3xl font-bold gold-text">B</span>
+            </div>
+            <h2 className="font-display text-3xl font-bold text-foreground tracking-wide flex items-center gap-3">
+              Aureum <span className="text-muted-foreground/40 font-light hidden sm:inline">|</span> <span className="gold-text text-xl tracking-widest hidden sm:inline">BE PREMIUM</span>
+            </h2>
+          </div>
           <p className="text-sm text-muted-foreground mt-1">
             Métricas de rendimiento y actividad de prospección HNWI
           </p>
