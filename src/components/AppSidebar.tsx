@@ -1,4 +1,5 @@
-import { Search, History, BarChart3, Crown } from "lucide-react";
+import { Search, History, BarChart3, Crown, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 interface AppSidebarProps {
   activeTab: string;
