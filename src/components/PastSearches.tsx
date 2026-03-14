@@ -33,11 +33,14 @@ const PastSearches = () => {
 
   const fetchSearches = async () => {
     setLoading(true);
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("searches")
       .select("*")
       .order("created_at", { ascending: false })
       .limit(50);
+    if (error) {
+      console.error("Error fetching searches:", error);
+    }
     setSearches((data as DbSearch[]) || []);
     setLoading(false);
   };
