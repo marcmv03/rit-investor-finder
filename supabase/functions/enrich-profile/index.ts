@@ -56,7 +56,6 @@ Provide wealth intelligence in the specified JSON format.`,
           },
         ],
         temperature: 0.3,
-        temperature: 0.3,
       }),
     });
 
