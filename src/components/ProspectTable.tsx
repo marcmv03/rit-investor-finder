@@ -136,21 +136,21 @@ const ProspectTable = ({ leads, onSaved }: ProspectTableProps) => {
   const handleSave = (lead: Lead) => {
     const scoring = scoringData[lead.id];
     const enriched = enrichedData[lead.id];
-    const enrichedLead: Lead = {
+    const savedLead: Lead = {
       ...lead,
-      enriched: true,
-      ritScore: scoring?.ritScore || lead.netWorthScore,
-      relevance: scoring?.relevance || 0,
-      intention: scoring?.intention || 0,
-      tier: scoring?.tier || 0,
+      enriched: !!enriched,
+      ritScore: scoring?.ritScore || lead.ritScore,
+      relevance: scoring?.relevance || lead.relevance,
+      intention: scoring?.intention || lead.intention,
+      tier: scoring?.tier || lead.tier,
       tierLabel: scoring?.tierLabel || lead.tierLabel,
-      aiSummary: scoring?.aiSummary || "",
-      interests: enriched?.interests || [],
-      wealthSignals: enriched?.wealthSignals || [],
-      education: enriched?.education || "",
-      recentNews: enriched?.recentNews || [],
+      aiSummary: scoring?.aiSummary || lead.aiSummary,
+      interests: enriched?.interests || lead.interests,
+      wealthSignals: enriched?.wealthSignals || lead.wealthSignals,
+      education: enriched?.education || lead.education,
+      recentNews: enriched?.recentNews || lead.recentNews,
     };
-    saveLead(enrichedLead);
+    saveLead(savedLead);
     setSavedIds((prev) => new Set(prev).add(lead.id));
     onSaved?.();
     toast.success(`${lead.name} guardado en CRM`);
