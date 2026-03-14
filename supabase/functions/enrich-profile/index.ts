@@ -88,7 +88,17 @@ Provide wealth intelligence in the specified JSON format.`,
       // Try to find JSON in the response
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
-        enrichedData = JSON.parse(jsonMatch[0]);
+        const parsed = JSON.parse(jsonMatch[0]);
+        // Strip citation markers like [1], [2] from all string fields
+        const stripCitations = (s: string) => s.replace(/\s*\[\d+\]/g, '');
+        enrichedData = {
+          ...parsed,
+          wealthSignals: parsed.wealthSignals?.map(stripCitations) || [],
+          education: stripCitations(parsed.education || ''),
+          interests: parsed.interests?.map(stripCitations) || [],
+          recentNews: parsed.recentNews?.map(stripCitations) || [],
+          aiSummary: stripCitations(parsed.aiSummary || ''),
+        };
       } else {
         throw new Error("No JSON found in response");
       }
