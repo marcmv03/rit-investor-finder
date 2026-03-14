@@ -8,7 +8,7 @@ import { Badge } from "./ui/badge";
 interface DbSearch {
   id: string;
   query: string;
-  created_at: string;
+  created_at: string | null;
 }
 
 const PastSearches = () => {
@@ -33,11 +33,14 @@ const PastSearches = () => {
 
   const fetchSearches = async () => {
     setLoading(true);
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("searches")
       .select("*")
       .order("created_at", { ascending: false })
       .limit(50);
+    if (error) {
+      console.error("Error fetching searches:", error);
+    }
     setSearches((data as DbSearch[]) || []);
     setLoading(false);
   };
@@ -150,9 +153,11 @@ const PastSearches = () => {
                     {search.query}
                   </p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    {new Date(search.created_at).toLocaleDateString("es-ES", {
-                      day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
-                    })}
+                    {search.created_at
+                      ? new Date(search.created_at).toLocaleDateString("es-ES", {
+                          day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
+                        })
+                      : "Fecha no disponible"}
                   </p>
                 </div>
               </div>
