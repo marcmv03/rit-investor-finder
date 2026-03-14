@@ -36,10 +36,9 @@ const Index = () => {
     setShowAnimation(false);
     if (pendingResults) {
       setAgentResults(pendingResults);
-      saveSearch(searchFilters, pendingResults);
       setPendingResults(null);
     }
-  }, [pendingResults, searchFilters]);
+  }, [pendingResults]);
 
   const handleAgentReset = () => {
     setAgentResults(null);
