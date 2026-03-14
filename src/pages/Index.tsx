@@ -2,6 +2,7 @@ import { useState } from "react";
 import { getSavedLeads, type Lead } from "@/data/leads";
 import LeadDetail from "@/components/LeadDetail";
 import AgentChat from "@/components/AgentChat";
+import RecentLeads from "@/components/RecentLeads";
 import PastSearches from "@/components/PastSearches";
 import DashboardView from "@/components/DashboardView";
 import AppSidebar from "@/components/AppSidebar";
