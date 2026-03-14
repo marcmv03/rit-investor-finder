@@ -170,7 +170,7 @@ const ProspectTable = ({ leads, onSaved }: ProspectTableProps) => {
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
             {scoredCount === 0 && enrichingCount === 0
-              ? "Paso 1 · Enriquece los perfiles con Perplexity para obtener inteligencia y scoring IA"
+              ? "Paso 1 · Enriquece los perfiles para obtener inteligencia y scoring IA"
               : enrichingCount > 0
               ? `Analizando perfiles… ${scoredCount}/${leads.length} completados`
               : scoredCount < leads.length
