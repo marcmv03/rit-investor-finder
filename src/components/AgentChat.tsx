@@ -81,8 +81,14 @@ const AgentChat = ({ onResultsFound, onReset, onSaveResults }: AgentChatProps) =
     setMessages([]);
     setStarted(false);
     setIsSearching(false);
+    setHasResults(false);
     setInputValue("");
     onReset?.();
+  };
+
+  const handleSaveResults = () => {
+    toast.success("Resultados guardados en tu pipeline");
+    onSaveResults?.();
   };
 
   // ── Hero search box ──
