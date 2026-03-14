@@ -153,9 +153,11 @@ const PastSearches = () => {
                     {search.query}
                   </p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    {new Date(search.created_at).toLocaleDateString("es-ES", {
-                      day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
-                    })}
+                    {search.created_at
+                      ? new Date(search.created_at).toLocaleDateString("es-ES", {
+                          day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
+                        })
+                      : "Fecha no disponible"}
                   </p>
                 </div>
               </div>
