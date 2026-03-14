@@ -132,13 +132,11 @@ const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
                 ? "rounded-2xl rounded-br-md bg-[hsl(var(--gold)/0.08)] border border-[hsl(var(--gold)/0.12)] px-5 py-3"
                 : "rounded-2xl rounded-bl-md bg-secondary/40 border border-border/40 px-5 py-3"
             }`}>
-              <p className="text-[13px] leading-relaxed text-foreground whitespace-pre-wrap">
-                {msg.content.split("**").map((part, j) =>
-                  j % 2 === 1
-                    ? <strong key={j} className="text-gold font-semibold">{part}</strong>
-                    : <span key={j}>{part}</span>
-                )}
-              </p>
+              <div className="text-[13px] leading-relaxed text-foreground prose prose-sm prose-invert max-w-none prose-headings:text-gold prose-headings:font-display prose-strong:text-gold prose-strong:font-semibold prose-a:text-gold prose-a:underline prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-table:text-xs prose-th:text-gold prose-th:border-border prose-td:border-border">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {msg.content}
+                </ReactMarkdown>
+              </div>
             </div>
           </div>
         ))}
