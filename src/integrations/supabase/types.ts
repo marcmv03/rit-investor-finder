@@ -14,7 +14,101 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      leads: {
+        Row: {
+          company: string | null
+          company_size: number | null
+          company_summary: string | null
+          created_at: string | null
+          education: string | null
+          email: string | null
+          first_name: string | null
+          full_name: string | null
+          id: string
+          last_name: string | null
+          life_stage: string | null
+          linkedin_url: string | null
+          location: string | null
+          luxury_score: number | null
+          main_interests: string | null
+          position: string | null
+          revenue: string | null
+          search_id: string | null
+          status: string | null
+          wealth_signals: string | null
+        }
+        Insert: {
+          company?: string | null
+          company_size?: number | null
+          company_summary?: string | null
+          created_at?: string | null
+          education?: string | null
+          email?: string | null
+          first_name?: string | null
+          full_name?: string | null
+          id?: string
+          last_name?: string | null
+          life_stage?: string | null
+          linkedin_url?: string | null
+          location?: string | null
+          luxury_score?: number | null
+          main_interests?: string | null
+          position?: string | null
+          revenue?: string | null
+          search_id?: string | null
+          status?: string | null
+          wealth_signals?: string | null
+        }
+        Update: {
+          company?: string | null
+          company_size?: number | null
+          company_summary?: string | null
+          created_at?: string | null
+          education?: string | null
+          email?: string | null
+          first_name?: string | null
+          full_name?: string | null
+          id?: string
+          last_name?: string | null
+          life_stage?: string | null
+          linkedin_url?: string | null
+          location?: string | null
+          luxury_score?: number | null
+          main_interests?: string | null
+          position?: string | null
+          revenue?: string | null
+          search_id?: string | null
+          status?: string | null
+          wealth_signals?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_search_id_fkey"
+            columns: ["search_id"]
+            isOneToOne: false
+            referencedRelation: "searches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      searches: {
+        Row: {
+          created_at: string | null
+          id: string
+          query: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          query: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          query?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
