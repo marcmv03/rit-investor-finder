@@ -1,4 +1,5 @@
-import { Search, History, BarChart3, Crown } from "lucide-react";
+import { Search, History, BarChart3, Crown, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 interface AppSidebarProps {
   activeTab: string;
@@ -46,6 +47,18 @@ const AppSidebar = ({ activeTab, onTabChange }: AppSidebarProps) => {
           );
         })}
       </nav>
+
+      {/* Logout */}
+      <button
+        onClick={() => supabase.auth.signOut()}
+        title="Cerrar sesión"
+        className="w-9 h-9 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground transition-all group relative"
+      >
+        <LogOut size={16} strokeWidth={1.5} />
+        <span className="absolute left-full ml-3 px-2 py-1 text-[11px] font-medium bg-card text-foreground rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap border border-border">
+          Cerrar sesión
+        </span>
+      </button>
     </aside>
   );
 };
