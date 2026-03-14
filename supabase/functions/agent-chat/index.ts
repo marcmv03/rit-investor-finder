@@ -24,29 +24,35 @@ serve(async (req) => {
       );
     }
 
+    const body = {
+      chatInput: message,
+      sessionId: sessionId || crypto.randomUUID(),
+    };
+    console.log("Sending to n8n:", JSON.stringify(body));
+
     const response = await fetch(N8N_CHAT_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "sendMessage",
-        chatInput: message,
-        sessionId: sessionId || crypto.randomUUID(),
-      }),
+      body: JSON.stringify(body),
     });
 
+    const responseText = await response.text();
+    console.log("n8n response status:", response.status, "body:", responseText);
+
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error("n8n chat error:", response.status, errorText);
       return new Response(
-        JSON.stringify({ error: "n8n chat error", status: response.status }),
+        JSON.stringify({ error: "n8n chat error", detail: responseText, status: response.status }),
         { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    const data = await response.json();
-
-    // n8n Chat Trigger returns { output: "..." } or an array
-    const output = Array.isArray(data) ? data[0]?.output : data?.output;
+    let output = "";
+    try {
+      const data = JSON.parse(responseText);
+      output = Array.isArray(data) ? data[0]?.output : data?.output || data?.text || JSON.stringify(data);
+    } catch {
+      output = responseText;
+    }
 
     return new Response(
       JSON.stringify({ output: output || "" }),
