@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Search, ArrowRight, RotateCcw, Loader2 } from "lucide-react";
+import { Search, ArrowRight, RotateCcw, Loader2, Save, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -13,12 +13,14 @@ interface Message {
 interface AgentChatProps {
   onResultsFound?: (output: string) => void;
   onReset?: () => void;
+  onSaveResults?: () => void;
 }
 
-const AgentChat = ({ onResultsFound, onReset }: AgentChatProps) => {
+const AgentChat = ({ onResultsFound, onReset, onSaveResults }: AgentChatProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
+  const [hasResults, setHasResults] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [started, setStarted] = useState(false);
   const [sessionId] = useState(() => crypto.randomUUID());
