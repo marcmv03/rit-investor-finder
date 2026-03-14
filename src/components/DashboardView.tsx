@@ -127,9 +127,9 @@ const DashboardView = () => {
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload?.length) {
       return (
-        <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-lg backdrop-blur-md">
+        <div className="rounded-sm border border-border bg-card px-3 py-2 text-xs shadow-lg backdrop-blur-md">
           <p className="font-display font-semibold text-foreground">{label || payload[0].name}</p>
-          <p className="text-gold font-bold text-sm">{payload[0].value}</p>
+          <p className="text-gold font-mono font-bold text-sm">{payload[0].value}</p>
         </div>
       );
     }
@@ -143,7 +143,7 @@ const DashboardView = () => {
         <div>
           <div className="flex items-center gap-4 mb-2">
             <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-secondary/50 border border-border/80 shadow-lg">
-              <span className="font-display text-3xl font-bold gold-text">B</span>
+              <span className="font-sans text-3xl font-bold gold-text">B</span>
             </div>
             <h2 className="font-display text-3xl font-bold text-foreground tracking-wide flex items-center gap-3">
               Aureum <span className="text-muted-foreground/40 font-light hidden sm:inline">|</span> <span className="gold-text text-xl tracking-widest hidden sm:inline">BE PREMIUM</span>
@@ -177,7 +177,7 @@ const DashboardView = () => {
                   {kpi.label}
                 </span>
               </div>
-              <p className={`font-display text-3xl font-bold ${kpi.accent ? "gold-text" : "text-foreground"}`}>
+              <p className={`font-mono text-3xl font-bold ${kpi.accent ? "gold-text" : "text-foreground"}`}>
                 {kpi.value}
               </p>
               <p className="text-[10px] text-muted-foreground mt-1">{kpi.sub}</p>
@@ -471,7 +471,7 @@ const DashboardView = () => {
                   className="flex items-center gap-3 rounded-lg border border-border/40 bg-secondary/10 p-3 animate-fade-in hover:border-[hsl(var(--gold)/0.15)] transition-colors"
                   style={{ animationDelay: `${i * 80}ms` }}
                 >
-                  <InitialsAvatar name={lead.name} size="md" className="ring-1 ring-border" />
+                  <InitialsAvatar name={lead.name} size="md" className="ring-1 ring-border rounded-sm" />
                   <div className="flex-1 min-w-0">
                     <p className="font-display text-xs font-semibold text-foreground truncate">
                       {lead.name}
@@ -479,7 +479,7 @@ const DashboardView = () => {
                     <p className="text-[10px] text-muted-foreground truncate">{lead.company}</p>
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="inline-flex items-center justify-center h-9 w-9 rounded-full gold-gradient text-xs font-bold text-primary-foreground">
+                    <span className="inline-flex items-center justify-center h-9 w-9 rounded-sm gold-gradient text-xs font-mono font-bold text-primary-foreground">
                       {lead.ritScore}
                     </span>
                     <span

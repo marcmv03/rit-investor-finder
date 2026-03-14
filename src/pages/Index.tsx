@@ -62,7 +62,7 @@ const Index = () => {
                 <div className="text-center mb-16 animate-fade-in pt-8">
                   <div className="flex items-center justify-center gap-3 mb-8">
                      <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-secondary/50 border border-border/80 shadow-lg">
-                      <span className="font-display text-2xl font-bold gold-text">B</span>
+                      <span className="font-sans text-2xl font-bold gold-text">B</span>
                     </div>
                     <h2 className="font-display text-2xl font-bold text-foreground tracking-wide flex items-center gap-3">
                       Aureum <span className="text-muted-foreground/40 font-light">|</span> <span className="gold-text text-lg tracking-widest">BE PREMIUM</span>

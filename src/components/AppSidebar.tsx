@@ -16,7 +16,7 @@ const AppSidebar = ({ activeTab, onTabChange }: AppSidebarProps) => {
     <aside className="fixed left-0 top-0 bottom-0 z-50 w-14 flex flex-col items-center py-6 bg-sidebar border-r border-sidebar-border">
       {/* Logo */}
       <div className="mb-10 flex h-8 w-8 items-center justify-center rounded-sm bg-secondary/80 border border-border/80 shadow-md">
-        <span className="font-display text-lg font-bold gold-text">B</span>
+        <span className="font-sans text-lg font-bold gold-text">B</span>
       </div>
 
       {/* Nav */}
