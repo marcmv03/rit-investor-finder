@@ -378,7 +378,7 @@ const TableRow = ({ lead, index, status, isExpanded, scoring, enriched, isSaved,
         )}
         {status === "enriching" && (
           <div className="inline-flex items-center gap-1.5 text-[10px] text-gold/70">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Perplexity…
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Analizando…
           </div>
         )}
         {status === "enriched" && (
