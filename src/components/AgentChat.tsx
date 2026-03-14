@@ -216,9 +216,31 @@ const AgentChat = ({ onResultsFound, onReset, onSaveResults }: AgentChatProps) =
         </button>
       </div>
 
-      <button onClick={handleReset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-gold transition-colors mt-3">
-        <RotateCcw className="h-3 w-3" /> Nueva búsqueda
-      </button>
+      {/* Action buttons after results */}
+      {hasResults && !isTyping && (
+        <div className="flex items-center gap-3 mt-4 animate-fade-in">
+          <button
+            onClick={handleSaveResults}
+            className="inline-flex items-center gap-2 rounded-xl gold-gradient px-5 py-3 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
+          >
+            <Save className="h-4 w-4" />
+            Guardar resultados
+          </button>
+          <button
+            onClick={handleReset}
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground hover:border-[hsl(var(--gold-dim)/0.4)] transition-all"
+          >
+            <RefreshCw className="h-4 w-4" />
+            Nueva búsqueda
+          </button>
+        </div>
+      )}
+
+      {!hasResults && (
+        <button onClick={handleReset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-gold transition-colors mt-3">
+          <RotateCcw className="h-3 w-3" /> Nueva búsqueda
+        </button>
+      )}
     </div>
   );
 };

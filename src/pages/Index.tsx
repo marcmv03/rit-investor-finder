@@ -43,6 +43,7 @@ const Index = () => {
               </div>
 
               <AgentChat />
+              <RecentLeads />
             </div>
           )}
 
