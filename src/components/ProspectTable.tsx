@@ -403,20 +403,18 @@ const TableRow = ({ lead, index, status, isExpanded, scoring, enriched, isSaved,
 
       {/* Action */}
       <td className="px-4 py-4 text-center">
-        {status === "scored" ? (
-          isSaved ? (
+        <div className="flex items-center justify-center gap-1.5">
+          {isSaved ? (
             <span className="inline-flex items-center gap-1 text-[10px] text-gold"><Check className="h-3 w-3" /> En CRM</span>
           ) : (
             <button
               onClick={(e) => { e.stopPropagation(); onSave(); }}
-              className="inline-flex items-center gap-1 rounded-lg gold-gradient px-3 py-1.5 text-[10px] font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-1 rounded-lg border border-[hsl(var(--gold)/0.25)] bg-[hsl(var(--gold)/0.04)] px-3 py-1.5 text-[10px] font-medium text-gold hover:bg-[hsl(var(--gold)/0.1)] transition-all"
             >
               <Plus className="h-3 w-3" /> Guardar
             </button>
-          )
-        ) : (
-          <span className="text-[10px] text-muted-foreground/40">—</span>
-        )}
+          )}
+        </div>
       </td>
     </tr>
 
