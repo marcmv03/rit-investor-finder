@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
-import { Clock, Search, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Clock, Search, ChevronDown, ChevronUp, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { dbLeadToLead, type Lead, type DbLead } from "@/data/leads";
 import ProspectTable from "./ProspectTable";
+import { Badge } from "./ui/badge";
 
 interface DbSearch {
   id: string;
@@ -14,7 +15,21 @@ const PastSearches = () => {
   const [searches, setSearches] = useState<DbSearch[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [expandedLeads, setExpandedLeads] = useState<Lead[]>([]);
+  const [leadCounts, setLeadCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+
+  const fetchLeadCounts = useCallback(async () => {
+    const { data } = await supabase.from("leads").select("search_id");
+    if (data) {
+      const counts: Record<string, number> = {};
+      for (const row of data) {
+        if (row.search_id) {
+          counts[row.search_id] = (counts[row.search_id] || 0) + 1;
+        }
+      }
+      setLeadCounts(counts);
+    }
+  }, []);
 
   const fetchSearches = async () => {
     setLoading(true);
@@ -29,7 +44,39 @@ const PastSearches = () => {
 
   useEffect(() => {
     fetchSearches();
-  }, []);
+    fetchLeadCounts();
+  }, [fetchLeadCounts]);
+
+  // Realtime subscription for new leads
+  useEffect(() => {
+    const channel = supabase
+      .channel("leads-realtime")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "leads" },
+        (payload) => {
+          const newLead = payload.new as DbLead;
+          if (newLead.search_id) {
+            // Update count
+            setLeadCounts((prev) => ({
+              ...prev,
+              [newLead.search_id!]: (prev[newLead.search_id!] || 0) + 1,
+            }));
+            // If this search is expanded, add lead to expanded list
+            if (newLead.search_id === expandedId) {
+              setExpandedLeads((prev) => [...prev, dbLeadToLead(newLead)]);
+            }
+          }
+          // Also refresh searches list in case this is from a new search
+          fetchSearches();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [expandedId]);
 
   const handleExpand = async (id: string) => {
     if (expandedId === id) {
@@ -83,6 +130,7 @@ const PastSearches = () => {
 
       {searches.map((search) => {
         const isExpanded = expandedId === search.id;
+        const count = leadCounts[search.id] || 0;
 
         return (
           <div
@@ -109,6 +157,12 @@ const PastSearches = () => {
                 </div>
               </div>
               <div className="flex items-center gap-3">
+                {count > 0 && (
+                  <Badge variant="secondary" className="gap-1 text-[11px] bg-[hsl(var(--gold)/0.1)] text-gold border-[hsl(var(--gold)/0.2)]">
+                    <Users className="h-3 w-3" />
+                    {count} perfil{count !== 1 ? "es" : ""}
+                  </Badge>
+                )}
                 {isExpanded ? (
                   <ChevronUp className="h-4 w-4 text-muted-foreground" />
                 ) : (
