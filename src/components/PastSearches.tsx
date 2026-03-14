@@ -50,6 +50,24 @@ const PastSearches = () => {
     fetchLeadCounts();
   }, [fetchLeadCounts]);
 
+  // Realtime subscription for new searches
+  useEffect(() => {
+    const channel = supabase
+      .channel("searches-realtime")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "searches" },
+        () => {
+          fetchSearches();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
   // Realtime subscription for new leads
   useEffect(() => {
     const channel = supabase
@@ -70,8 +88,6 @@ const PastSearches = () => {
               setExpandedLeads((prev) => [...prev, dbLeadToLead(newLead)]);
             }
           }
-          // Also refresh searches list in case this is from a new search
-          fetchSearches();
         }
       )
       .subscribe();
