@@ -8,7 +8,7 @@ import { Badge } from "./ui/badge";
 interface DbSearch {
   id: string;
   query: string;
-  created_at: string;
+  created_at: string | null;
 }
 
 const PastSearches = () => {
