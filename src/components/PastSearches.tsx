@@ -269,7 +269,7 @@ const PastSearches = () => {
                             {(status === "enriching" || status === "enriched" || status === "scoring") && (
                               <div className="inline-flex items-center gap-1.5 text-[10px] text-gold/70">
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                {status === "enriching" ? "Perplexity…" : "Scoring…"}
+                                {status === "enriching" ? "Analizando…" : "Scoring…"}
                               </div>
                             )}
                             {status === "scored" && scoring && (

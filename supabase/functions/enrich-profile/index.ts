@@ -18,8 +18,6 @@ serve(async (req) => {
       throw new Error("PERPLEXITY_API_KEY is not configured");
     }
 
-    const query = `"${name}" "${company}" ${title} net worth real estate investments education background wealth signals property ownership board memberships philanthropy recent news`;
-
     const response = await fetch("https://api.perplexity.ai/chat/completions", {
       method: "POST",
       headers: {
@@ -37,15 +35,17 @@ Return your response as a JSON object with these exact fields:
 - wealthSignals: array of 3-5 specific wealth indicators (e.g. "Board member at Fortune 500", "Real estate portfolio in Monaco", "Art collection valued at $5M")
 - education: string with their educational background (universities, degrees)
 - interests: array of 3-5 interests/hobbies/philanthropic activities
-- recentNews: array of 2-3 recent news items or professional milestones
+- recentNews: array of 2-3 recent news items or professional milestones. For each news item, include the source URL at the end in the format: "Noticia text - https://source-url.com"
 - aiSummary: 2-sentence summary of their wealth profile and investment potential for luxury real estate in Madrid, Spain
 
+IMPORTANT: Do NOT include citation references like [1], [2], etc. in any field. Write clean text without reference markers.
 Be specific and factual. If you cannot find specific information, provide reasonable inferences based on their role and company.
 Always respond in Spanish.`,
           },
           {
             role: "user",
-            content: `Research this person for luxury real estate prospecting:
+            content: `Research this person for luxury real estate prospecting. Make sure to check their LinkedIn profile for additional context.
+
 Name: ${name}
 Title: ${title}
 Company: ${company}
@@ -55,6 +55,7 @@ LinkedIn: ${linkedinUrl}
 Provide wealth intelligence in the specified JSON format.`,
           },
         ],
+        search_domain_filter: linkedinUrl ? [new URL(linkedinUrl).hostname] : undefined,
         temperature: 0.3,
       }),
     });
